@@ -12,9 +12,21 @@ Mindloom helps people with limited time, connectivity or access to paid tools pr
 
 ## Profiles and progress
 
-Select the fox in the header to create or switch local profiles. Give your companion a name and choose Spark, Calm or Pixel artwork. The first profile retains any previous Mindloom practice. Profiles are separate local records, accessible to everyone sharing this browser. Each submitted round earns 10 participation XP and every 100 XP advances a level. A streak can continue through today if you practiced yesterday. These rewards do not affect the Bayesian model.
+Select the fox in the header to create or switch local profiles. Give your companion a name and choose Spark, Calm or Pixel artwork. The first profile retains any previous Mindloom practice. Profiles are separate local records, accessible to everyone sharing this browser. Each submitted training round earns 10 participation XP and every 100 XP advances a level. A streak can continue through today if you practiced yesterday. These rewards do not affect the Bayesian model.
 
 Select a colored region on the dashboard to open that domain. Switch to Radar for a six-axis view with optional uncertainty bars. A closed polygon appears only after all six domains have evidence. Progress includes a selectable four-week calendar, milestones, per-domain drill-down, session history and JSON export.
+
+## Play and personalize
+
+Choose **Get started** on Home, or reopen **Guided setup** in Settings. Personalize a fox with a name, skin and accessory color. Pet it, let it rest or catch three stars together. Growth follows participation at levels 1, 5, 10 and 15. The Focus, Arcade and Spark interfaces are independent of the fox skin.
+
+[Quest library](quests.png) · [Lighthouse Isles in play](isles.png)
+
+Open **Quests** to steer a cargo boat, tow ships, navigate shifting forest gates, steer a courier, rotate temple relics or operate a Mars rescue rover. Junior has two sectors per game and Standard has three. Use WASD or arrows to move, E or Space to interact, Q for secondary actions and Escape to pause. Touch pads, a manual, optional sound and fullscreen are available. Canvas instructions and in-world text are English. The library includes French and Arabic summaries. Canvas exploration has no full screen-reader equivalent.
+
+The current recommendation selects a suggested world. Each profile, game and mode has a separate local save. Each unique sector earns 30 XP and finishing a world for the first time adds 50 XP per mode. Replaying keeps the best score and never duplicates those rewards. Choose the linked controlled exercise to collect new evidence at the model's suggested level. Game performance never updates the posterior.
+
+**Checkpoints** appear under Brain Twin and Progress. Compare completed 18-round runs, three rounds per domain at level 3 of 5. No hints, adaptation, XP or training updates apply. The comparison is descriptive. Item difficulty and test reliability remain unvalidated. The history export covers training trials. Clearing practice also removes the active profile’s quest saves and checkpoints.
 
 ## Try it
 
@@ -48,6 +60,8 @@ flowchart LR
 
 ## Evaluation
 
+Run `npm run games` for the scene and physics suite. With the dev server running, `npm run adventure` plays all six games, checks save restoration and completes a Junior Orbit Interceptor run with keyboard inputs. It also checks onboarding, profile isolation and checkpoints. Use Node 24 with Playwright Chromium or set EDGE=1 for Microsoft Edge.
+
 Run `npm test` for model, exercise, language and coach checks including 50 generated evidence profiles. These are deterministic tests, not 50 LLM conversations. Run `npm run evaluate` to reproduce [results.json](results.json). With the dev server running, install Playwright Chromium via `npx playwright install chromium` and run `npm run browser`. Set EDGE=1 to use installed Microsoft Edge. The browser script exercises all six domains and checks layout overflow at 375, 768, 1024 and 1440 pixels with enlarged text in all languages. The optional demo script uses the same browser and requires FFmpeg on PATH or FFMPEG set to its executable.
 
 One hundred simulated users each answered 60 trials grouped in threes. Shared uniform ability profiles and response draws, domain-specific slopes, a guessing floor and a lapse ceiling deliberately differ from the estimator. The fixed strategy rotates domains at level 3. The heuristic moves one level after each block based on majority success. The adaptive strategy re-ranks in Balanced mode after each block with no within-session exclusions. MAE is mean absolute error in latent ability units. The raw baseline uses smoothed log odds of accuracy without difficulty adjustment.
@@ -65,6 +79,9 @@ Adaptive selection spent the most trials in the challenge band. The heuristic ha
 
 Mindloom builds on AI4Brain's cognitive practice concept, six-domain framing and earlier Brain Twin ideas. The first commit isolates four pre-existing TypeScript helpers from AI4Brain's src/games folders in [src/legacy](src/legacy). They supply the sequence bank and comparison, target positions, rule/card data and number puzzles. The restored dashboard also uses AI4Brain’s original BrainMap region paths, territory colors, cognitive-radar geometry, and fox sprite sheets and atlas helper. The included page-mascot MIT notice is in public/mascots. The dashboard and calendar adapt the earlier Focus and adventure design patterns to Mindloom’s measured trials.
 
+The original AI4Brain project also supplied the six Canvas games, simulation engine, scene tests, terrain atlas, world landscapes, interruption and motion helpers, expedition mechanics, fox growth artwork and pixel renderer. The Orbit Interceptor browser test adapts its keyboard playthrough helper. These pre-event assets and mechanics are reused. New integration work connects worlds to the recommender and controlled practice, separates saves by profile and mode, tracks unique sector rewards, and implements the Mindloom companion editor, interactions, themes, setup and fixed-level checkpoints.
+
 For ForgeHacks we built a separate application, including the new interface and landscape illustration, multilingual and accessible controls, exercise runner and variants, quick matching and route puzzles, trial storage, Bayesian estimator, information-gain ranking, evidence-based coach, local intent integration, analytics, simulation, tests and demo. OpenAI Codex assisted with implementation, testing and documentation. The original project's database, credentials, Git history and application shell are excluded.
+
 
 

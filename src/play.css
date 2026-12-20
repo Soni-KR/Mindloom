@@ -1,0 +1,419 @@
+.fox {
+  position: relative;
+}
+.fox-growth-adornment,
+.wear {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.host .fox span {
+  padding: 0;
+  background: none;
+  max-width: 100%;
+}
+.kit,
+.guide,
+.finish,
+.friendbody,
+.queststrip > span:last-of-type {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.kit,
+.finish,
+.guide,
+.tour .line,
+.questheading,
+.questgame > .line {
+  flex-wrap: wrap;
+}
+.kit {
+  margin-top: 0.7rem;
+}
+.kit button {
+  font-size: 0.86rem;
+  flex: 1;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--line);
+  gap: 0.3rem;
+}
+.kit button[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--purple);
+  border-color: var(--purple);
+}
+.themes {
+  padding: 0.5rem 0;
+}
+.profiles input[type='color'] {
+  padding: 0;
+  min-width: 64px;
+  height: 40px;
+  border: none;
+  background: none;
+}
+.previewfox {
+  text-align: center;
+}
+.previewfox .fox,
+.friendbody .fox {
+  width: 120px;
+  height: 120px;
+}
+.friendbody > div {
+  min-width: 0;
+}
+.friendbody input[type='text'] {
+  max-width: 100%;
+  min-width: 120px;
+}
+.friendbody label {
+  flex-wrap: wrap;
+}
+.friendbody p,
+.guide p,
+.world p {
+  margin: 0.25rem 0;
+  font-size: 0.92rem;
+}
+.pet {
+  padding: 0;
+  border-radius: 50%;
+  background: var(--wash);
+}
+.pet:active {
+  transform: scale(0.96);
+}
+.friend h2 {
+  overflow-wrap: anywhere;
+}
+.tour {
+  position: relative;
+  padding: 1rem 1.4rem;
+}
+.tour > .line {
+  padding-inline-end: 4rem;
+}
+.tour .skip {
+  position: absolute;
+  inset-inline-end: 0.5rem;
+  top: 1rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.tour h2 {
+  padding-inline-end: 4rem;
+}
+.tour .friendbody {
+  justify-content: center;
+}
+.tour .friendbody > div {
+  flex: 1;
+  max-width: 420px;
+}
+.tour .kit {
+  max-width: 540px;
+  margin: 1rem auto;
+}
+.tour label {
+  max-width: 540px;
+  margin: 1rem auto;
+}
+.queststrip {
+  margin-bottom: 1.3rem;
+  text-align: start;
+  gap: 1rem;
+  background: var(--wash);
+  color: var(--purple);
+  border-radius: 18px;
+  padding: 0.8rem 1.4rem;
+}
+.queststrip > span:last-of-type {
+  margin-inline-start: auto;
+}
+.queststrip:hover {
+  box-shadow: inset 0 0 0 2px var(--purple);
+}
+.questheading h1 {
+  margin: 0;
+}
+.questheading {
+  margin-bottom: 1.2rem;
+}
+.guide,
+.finish {
+  padding: 0.65rem 1.3rem;
+  background: var(--wash);
+  border-radius: 20px;
+  gap: 1rem;
+}
+.guide .fox,
+.finish .fox {
+  height: 84px;
+  width: 84px;
+}
+.guide div {
+  flex: 1;
+  min-width: 180px;
+}
+.guide .primary,
+.finish .primary {
+  margin: 0;
+}
+.worlds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.world {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  text-align: start;
+  gap: 0;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+.world-landscape {
+  width: 100%;
+  display: block;
+}
+.world > div {
+  padding: 1rem 1.25rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.world h2 {
+  margin: 0.4rem 0;
+  line-height: 1.25;
+}
+.world p {
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+.world .line {
+  margin-top: auto;
+  color: var(--purple);
+  flex-wrap: wrap;
+}
+.world:hover {
+  border-color: var(--purple);
+}
+.questgame .cg-shell {
+  padding: 0;
+  --muted: #cedbf7;
+  --ink: #eff5ff;
+}
+.questgame .cg-topbar nav {
+  width: auto;
+  order: 0;
+}
+.cg-menu h2 {
+  display: block;
+}
+.questgame > .line a {
+  padding-inline: 0;
+  color: var(--purple);
+}
+.cg-shell p {
+  margin: 0;
+}
+.questgame .cg-arena {
+  max-height: min(67vh, 720px);
+}
+.questgame .cg-fullscreen .cg-arena {
+  max-height: none;
+}
+.cg-shell button {
+  letter-spacing: normal;
+}
+.questgame {
+  min-width: 0;
+}
+#root > [data-theme='1']:not(.contrast) {
+  --ink: #f3f5ff;
+  --muted: #bcc7e4;
+  --purple: #8aebd0;
+  --bg: #0b1024;
+  --card: #161e37;
+  --wash: #263455;
+  --line: #374666;
+  color-scheme: dark;
+}
+[data-theme='1']:not(.contrast) :is(.atlas, .note, .tour, .friend) {
+  background: var(--card);
+  border-color: var(--line);
+}
+[data-theme='1']:not(.contrast) .hero {
+  background:
+    #121933 linear-gradient(105deg, #101b3d 30%, #503782c9 80%),
+    url(land.svg) center/cover;
+}
+[data-theme='1']:not(.contrast) .meta {
+  color: var(--ink);
+}
+[data-theme='1']:not(.contrast) .primary,
+[data-theme='1']:not(.contrast) .week .filled,
+[data-theme='1']:not(.contrast) .heat button[data-count='3'] {
+  color: #0b1524;
+  background: var(--purple);
+}
+[data-theme='1'] :is(section, .world, .journey, .queststrip, .guide, .stats) {
+  border-radius: 9px;
+}
+[data-theme='1'] :is(h1, h2, .eyebrow) {
+  font-family: Consolas, monospace;
+}
+[data-theme='1'] .world-landscape {
+  background: #dadffa;
+}
+[data-theme='1']:not(.contrast)
+  .plot
+  g:is([aria-pressed='true'], :focus-visible)
+  .zone {
+  stroke: #fff;
+}
+[data-theme='1'] .track i {
+  background: var(--purple);
+}
+#root > [data-theme='2']:not(.contrast) {
+  --ink: #40203c;
+  --muted: #744b67;
+  --purple: #a42e63;
+  --bg: #fff7ee;
+  --wash: #ffe5ee;
+  --line: #eed2d6;
+}
+[data-theme='2'] :is(.world, section, .journey, .queststrip) {
+  box-shadow: 0 4px 0 var(--line);
+  border-radius: 26px;
+}
+[data-theme='2']:not(.contrast) :is(.atlas, .note, .friend) {
+  background: #fff0dd;
+  border-color: var(--line);
+}
+[data-theme='2']:not(.contrast) .hero {
+  background-color: #ffdfd0;
+  background-image:
+    linear-gradient(100deg, #ffe1cb 30%, #ffb38333), url(land.svg);
+}
+[data-theme='2'] .primary {
+  border-radius: 30px;
+}
+@media (min-width: 1141px) {
+  .bar nav a {
+    padding-inline: 0.63rem;
+    font-size: 0.87rem;
+  }
+  .bar {
+    width: min(1160px, 96%);
+  }
+}
+@media (max-width: 940px) {
+  .worlds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .worlds {
+    grid-template-columns: 1fr;
+  }
+  .tour {
+    padding: 0.8rem;
+  }
+  .friendbody {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tour .friendbody > div {
+    min-width: 155px;
+  }
+  .friendbody .fox {
+    width: 96px;
+    height: 96px;
+  }
+  .guide .primary {
+    width: 100%;
+  }
+  .guide .fox {
+    height: 65px;
+    width: 65px;
+  }
+  .bar nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.1rem;
+  }
+  .bar nav a {
+    flex-direction: row;
+    padding: 0.2rem;
+    gap: 0.25rem;
+  }
+  .bar nav svg {
+    width: 16px;
+  }
+  .queststrip {
+    gap: 0.55rem;
+    padding: 0.7rem;
+  }
+  .questgame .cg-topbar nav {
+    flex-wrap: wrap;
+  }
+  .questgame .cg-shell {
+    margin-inline: 0;
+  }
+  .questgame .cg-arena {
+    max-height: none;
+  }
+  .tour .skip {
+    top: 0.7rem;
+  }
+  .kit button {
+    padding: 0.35rem;
+  }
+  .friend .line {
+    flex-wrap: wrap;
+  }
+}
+
+.starplay {
+  background: var(--wash);
+  border-radius: 12px;
+  padding: 0.5rem;
+  margin-top: 0.6rem;
+}
+.starplay button {
+  color: var(--ink);
+  padding: 0.3rem;
+  min-width: 44px;
+}
+.starplay small {
+  text-align: center;
+}
+.domainquest {
+  color: var(--purple);
+  font-size: 0.85rem;
+  justify-content: flex-start;
+  padding: 0;
+}
+.friend .line {
+  flex-wrap: wrap;
+}
+.tour .line {
+  gap: 0.2rem;
+}
+.profiles {
+  max-height: 92dvh;
+}
+.friendbody > div {
+  overflow-wrap: anywhere;
+}

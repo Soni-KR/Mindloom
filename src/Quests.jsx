@@ -1,0 +1,197 @@
+import React, { lazy, Suspense, useState, useRef } from 'react'
+import {
+  Gamepad2,
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  RotateCcw,
+  Compass,
+} from 'lucide-react'
+import { quests, questProgress } from './journey'
+import { WorldLandscape } from './adventure/WorldLandscape'
+import { expeditionSeed } from './adventure/expedition-games/types'
+import { Fox } from './explorer'
+const Canvas = lazy(() =>
+  import('./adventure/game-runtime/CanvasAdventureGame').then((m) => ({
+    default: m.CanvasAdventureGame,
+  })),
+)
+export function Quests({
+  s,
+  change,
+  t,
+  L,
+  person,
+  next,
+  best,
+  start,
+  journal,
+  saveQuest,
+  slug,
+}) {
+  const [retry, reset] = useState(0)
+  const generation = useRef(0)
+  const audience = s.audience || 'junior',
+    levels = audience === 'junior' ? 2 : 3
+  const chosen = quests.find((q) => q.domain === slug)
+  const key = (q) => q.domain + ':' + audience
+  const play = (q) => {
+    location.hash = 'quests/' + q.domain
+    window.scrollTo(0, 0)
+  }
+  const record = (q) => journal[key(q)]
+  const badge = (q) =>
+    record(q)?.save?.complete
+      ? L('Complete', 'Terminé', 'مكتمل')
+      : record(q)?.save
+        ? L('Resume', 'Reprendre', 'استئناف')
+        : L('Play', 'Jouer', 'العب')
+  if (chosen) {
+    const slot = key(chosen),
+      entry = record(chosen)
+    const practice = () => start(best(chosen.d))
+    return (
+      <div className="questgame">
+        <div className="line">
+          <a href="#quests">
+            <ChevronLeft />
+            {L('All quests', 'Toutes les quêtes', 'كل المغامرات')}
+          </a>
+          <b>
+            {t(5 + chosen.d)} · {audience === 'junior' ? 'Junior' : 'Standard'}
+          </b>
+        </div>
+        {entry?.save?.complete && (
+          <section className="finish">
+            <Fox person={person} mood={8} />
+            <h2>
+              {t(39)} · {entry.best} {L('points', 'points', 'نقطة')}
+            </h2>
+            <button className="primary" onClick={practice}>
+              {t(11 + chosen.d)}
+              <ArrowRight />
+            </button>
+            <button
+              onClick={() => {
+                saveQuest(slot, () => ({ ...entry, save: null }))
+                generation.current++
+                reset((x) => x + 1)
+              }}
+            >
+              <RotateCcw />
+              {L('Replay', 'Rejouer', 'إعادة اللعب')}
+            </button>
+          </section>
+        )}
+        <div dir="ltr" lang="en">
+          <Suspense fallback={<p>…</p>}>
+            <Canvas
+              key={slot + retry}
+              domain={chosen.domain}
+              audience={audience}
+              seed={expeditionSeed(person.id + slot)}
+              saved={entry?.save}
+              reducedMotion={s[29]}
+              onSave={(save) =>
+                generation.current === retry &&
+                saveQuest(slot, (old) => questProgress(old, save, audience))
+              }
+            />
+          </Suspense>
+        </div>
+        <p>
+          {chosen.description[s.lang]}{' '}
+          {L(
+            'Move with WASD or arrows. E interacts, Q uses the second action, Esc pauses.',
+            'Flèches pour avancer, E pour agir, Q pour la seconde action, Échap pour la pause.',
+            'تحرك بالأسهم واستخدم E للتفاعل وQ للإجراء الثاني وEsc للإيقاف.',
+          )}
+        </p>
+        <button className="link" onClick={practice}>
+          {t(2)} · {t(11 + chosen.d)}
+          <ArrowRight />
+        </button>
+      </div>
+    )
+  }
+  return (
+    <>
+      <div className="line questheading">
+        <h1>{L('Quests', 'Quêtes', 'المغامرات')}</h1>
+        <div className="toggle">
+          {['junior', 'standard'].map((v, i) => (
+            <button
+              key={v}
+              aria-pressed={v === audience}
+              onClick={() => change('audience', v)}
+            >
+              {i ? 'Standard' : 'Junior'} · {i + 2}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="guide">
+        <Fox person={person} live still={s[29]} />
+        <div>
+          <b>
+            {person.fox} · {L('Try this world', 'Mon choix', 'جرب هذا العالم')}
+          </b>
+          <p>{quests[next.d].description[s.lang]}</p>
+        </div>
+        <button className="primary" onClick={() => play(quests[next.d])}>
+          <Gamepad2 />
+          {badge(quests[next.d])}
+        </button>
+      </div>
+      <p>
+        {L(
+          'Your Brain Twin suggests a world. Each new sector cleared earns 30 XP and a first finish adds 50 XP. Only separate practice changes your estimates.',
+          'Votre profil propose un monde. Chaque nouveau secteur rapporte 30 XP, plus 50 XP à la première victoire. Seuls les exercices modifient vos estimations. Jeux en anglais.',
+          'يقترح ملفك عالمًا. تحصل على 30 نقطة لكل مرحلة جديدة و50 لأول إتمام. التدريب المنفصل فقط يغيّر تقديراتك. الألعاب بالإنجليزية.',
+        )}
+      </p>
+      <div className="worlds">
+        {quests.map((q) => (
+          <button className="world" key={q.domain} onClick={() => play(q)}>
+            <WorldLandscape world={q} />
+            <div>
+              <small>
+                {t(5 + q.d)} · {record(q)?.cleared || 0}/{levels}{' '}
+                {record(q)?.finished && <Check size={16} />}
+              </small>
+              <h2>{q.name}</h2>
+              <p>{q.description[s.lang]}</p>
+              <span className="line">
+                <strong>{badge(q)} →</strong>
+                {record(q) && (
+                  <small>
+                    {L('Best', 'Record', 'الأفضل')} · {record(q).best}
+                  </small>
+                )}
+              </span>
+            </div>
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}
+export function QuestStrip({ journal, s, L, next }) {
+  const mode = s.audience || 'junior'
+  const q = quests[next.d]
+  return (
+    <a href="#quests" className="queststrip">
+      <Gamepad2 size={27} />
+      <span>
+        {L('Play a quest', 'Lancer une quête', 'ابدأ مغامرة')}
+        <small>{q.name}</small>
+      </span>
+      <span>
+        <Compass size={18} />{' '}
+        {quests.filter((q) => journal[q.domain + ':' + mode]?.finished).length}
+        /6
+      </span>
+      <ArrowRight size={20} />
+    </a>
+  )
+}

@@ -58,9 +58,11 @@ try {
     5,
     'Mindloom  /  Short, free cognitive exercises for people who want practice at their own pace.',
   )
+  await click('Skip')
   await click('Profiles')
   await p.getByLabel('Your name').fill('Sam')
   await click('Calm')
+  await click('Crown')
   await frame(
     4,
     'Each local profile has its own fox companion, settings and practice history.',
@@ -81,6 +83,39 @@ try {
     4,
     'Let’s try a one-minute session. No account or payment required.',
   )
+  await p.locator('.queststrip').click()
+  await p.waitForSelector('.world')
+  await frame(
+    5,
+    'Six playable worlds pair real-time games with separate adaptive practice.',
+  )
+  await p.locator('.world').first().click()
+  await click('Play expedition')
+  await p.locator('canvas[data-phase]').focus()
+  await frame(
+    2,
+    'Steer the boat, load cargo, and remember which island needs each delivery.',
+  )
+  await p.keyboard.down('ArrowDown')
+  for (let i = 0; i < 16; i++) {
+    if (i === 2) {
+      await p.keyboard.up('ArrowDown')
+      await p.keyboard.press('e')
+      await p.keyboard.down('ArrowRight')
+    }
+    if (i === 10) {
+      await p.keyboard.up('ArrowRight')
+      await p.keyboard.down('ArrowDown')
+    }
+    await frame(0.2)
+  }
+  await p.keyboard.up('ArrowDown')
+  await click('Pause game')
+  await frame(
+    4,
+    'Each profile can resume its own adventures. New sectors earn XP and grow the fox.',
+  )
+  await nav(0)
   await click('Start session')
   for (let i = 0; i < 3; i++) {
     const digits = (await p.locator('.prompt').innerText()).trim().split(/\s+/)
@@ -119,6 +154,11 @@ try {
   async function nav(i) {
     await p.locator('nav a').nth(i).click()
   }
+  await p.locator('.checks').scrollIntoViewIfNeeded()
+  await frame(
+    4,
+    'Fixed-level checkpoints track separate results without changing the adaptive model.',
+  )
   await nav(2)
   await frame(
     5,

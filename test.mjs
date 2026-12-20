@@ -88,3 +88,16 @@ test('Calendar, level, longest and ongoing streak count participation independen
   assert.equal(a.calendar[26].rows.length, 2)
   assert.equal(activity([], now).streak, 0)
 })
+import {growth,questProgress,bonus} from './src/journey.js'
+test('Companion progression uses earned XP and caps at constellation',()=>{
+assert.deepEqual([0,399,400,899,900,1399,1400,2222].map(x=>growth(x).stage),[0,0,1,1,2,2,3,3])
+assert.equal(growth(900).remaining,500)
+assert.equal(growth(1500).remaining,0)
+})
+test('Sector clears and finish bonuses cannot be farmed by replay',()=>{
+let record
+for(const [level,phase,xp] of [[0,'playing',0],[0,'won',30],[0,'won',30],[1,'paused',30],[1,'won',60],[1,'complete',110],[0,'playing',110],[1,'complete',110]]){
+record=questProgress(record,{data:{level,phase,score:20},complete:phase==='complete'},'junior')
+assert.equal(bonus({memory:record}),xp)
+}
+})

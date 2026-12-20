@@ -7,7 +7,9 @@
     "dev": "vite --port 5198 --strictPort",
     "build": "vite build",
     "evaluate": "node simulate.mjs",
-    "browser": "node browser.mjs"
+    "browser": "node browser.mjs",
+    "games": "vitest run src/adventure",
+    "adventure": "node adventure-browser.mjs"
   },
   "keywords": [],
   "author": "",
@@ -20,8 +22,9 @@
   },
   "private": true,
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "prettier": "^3.10.3",
     "vite": "^8.4.4",
-    "@playwright/test": "^1.66.1"
+    "vitest": "^5.1.2"
   }
 }

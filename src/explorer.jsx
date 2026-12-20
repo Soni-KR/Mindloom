@@ -18,6 +18,7 @@ import { REGIONS } from './legacy/regions'
 import { RADAR_AXES, radarPoint, radarGeometry } from './legacy/radar.ts'
 import { accuracy, domains } from './model'
 import './explorer.css'
+import { Outfit, StyleKit } from './Companion'
 const colors = [
   '#9971e8',
   '#53a8a4',
@@ -68,7 +69,9 @@ export function Fox({ person, mood, live = false, still = false }) {
           (reaction == null ? 'directions' : 'reactions') +
           '.webp)',
       }}
-    />
+    >
+      <Outfit person={person} />
+    </span>
   )
 }
 export function People({ people, person, setPeople, t, L }) {
@@ -178,6 +181,10 @@ export function People({ people, person, setPeople, t, L }) {
                 {name}
               </button>
             ))}
+          </div>
+          <StyleKit {...{ draft, edit, L }} />
+          <div className="previewfox">
+            <Fox person={draft} />
           </div>
           <button className="primary">
             {L('Save profile', 'Enregistrer', 'حفظ الملف')}

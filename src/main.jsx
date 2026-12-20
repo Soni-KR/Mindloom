@@ -20,6 +20,7 @@ import {
   SlidersHorizontal,
   CalendarDays,
   Flower,
+  Gamepad2,
 } from 'lucide-react'
 import '@fontsource-variable/manrope'
 import './style.css'
@@ -36,10 +37,16 @@ import { routeQuestion } from './intent'
 import { profile, plan, rank, accuracy, coachFacts, domains } from './model'
 import { item, check } from './items'
 import { words, locales } from './words'
-const nav = [House, Brain, Layers, Sparkles, ChartNoAxesColumn],
+import { Quests, QuestStrip } from './Quests'
+import { Welcome, Friend, Themes } from './Companion'
+import { bonus, growth, quests } from './journey'
+import { setQuestOverlayPaused } from './adventure/quest-interruption'
+import './play.css'
+const nav = [House, Brain, Layers, Sparkles, ChartNoAxesColumn, Gamepad2],
   icons = [Brain, ScanEye, Shuffle, Zap, Shapes, Waypoints]
-const routes = ['home', 'twin', 'training', 'coach', 'progress']
-const route = () => Math.max(0, routes.indexOf(location.hash.slice(1)))
+const routes = ['home', 'twin', 'training', 'coach', 'progress', 'quests']
+const route = () =>
+  Math.max(0, routes.indexOf(location.hash.slice(1).split('/')[0]))
 const day = (x) => new Date(x).toDateString()
 function useSaved(key, initial) {
   const [value, set] = useState(() => {
@@ -75,8 +82,34 @@ function App() {
   const person = people.list.find((p) => p.id === people.active)
   return <Workspace key={person.id} {...{ people, setPeople, person }} />
 }
-function Workspace({ people, setPeople, person }) {
-  const suffix = person.id === 'first' ? '' : '.' + person.id
+function Workspace({ people, setPeople, person: owner }) {
+  const suffix = owner.id === 'first' ? '' : '.' + owner.id
+  const storeKey = 'mindloom.quests' + suffix
+  const [storageError, fail] = useState(false)
+  const [journal, setJournal] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(storeKey)) || {}
+    } catch {
+      return {}
+    }
+  })
+  const saves = useRef(journal)
+  function saveQuest(slot, fn) {
+    const updated = { ...saves.current, [slot]: fn(saves.current[slot]) }
+    saves.current = updated
+    try {
+      localStorage.setItem(storeKey, JSON.stringify(updated))
+    } catch {
+      fail(true)
+    }
+    setJournal(updated)
+  }
+  const [slug, world] = useState(() => location.hash.split('/')[1])
+  const [checks, storeChecks, checkError] = useSaved(
+    'mindloom.checkpoints' + suffix,
+    [],
+  )
+  const [pending, collect] = useState([])
   const [selected, setSelected] = useState(0)
   const [s, save] = useSaved('mindloom.settings' + suffix, {
     lang: 0,
@@ -98,7 +131,11 @@ function Workspace({ people, setPeople, person }) {
     next = list[0],
     facts = coachFacts(history, next)
   const best = (d) => rank(twin, history, s).find((a) => a.d === d)
-  const open = () => dialog.current.showModal()
+  const open = () => {
+    setQuestOverlayPaused(true)
+    dialog.current.showModal()
+  }
+  useEffect(() => () => setQuestOverlayPaused(false), [])
   function go(i) {
     run(null)
     location.hash = routes[i]
@@ -109,6 +146,8 @@ function Workspace({ people, setPeople, person }) {
     const sync = () => {
       run(null)
       setPage(route())
+      world(location.hash.split('/')[1])
+      window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
@@ -118,6 +157,19 @@ function Workspace({ people, setPeople, person }) {
     document.documentElement.dir = s.lang === 2 ? 'rtl' : 'ltr'
     document.documentElement.style.fontSize = s[27] ? '125%' : '100%'
   }, [s])
+  function checkpoint() {
+    collect([])
+    run({
+      id: Date.now(),
+      a: { d: 0, l: 2 },
+      total: 6,
+      index: 0,
+      turn: 0,
+      used: [],
+      checkpoint: true,
+    })
+    window.scrollTo(0, 0)
+  }
   function start(a) {
     run({
       id: Date.now(),
@@ -129,11 +181,23 @@ function Workspace({ people, setPeople, person }) {
     })
     window.scrollTo(0, 0)
   }
-  const current = history.filter((r) => r.id === session?.id)
+  const current = session?.checkpoint
+    ? pending
+    : history.filter((r) => r.id === session?.id)
   function advance() {
     const { turn, index, used, a, total } = session
     if (turn < 2) return run({ ...session, turn: turn + 1 })
-    if (index + 1 === total) return run({ ...session, done: true })
+    if (index + 1 === total) {
+      if (session.checkpoint) storeChecks([...checks, pending])
+      return run({ ...session, done: true })
+    }
+    if (session.checkpoint)
+      return run({
+        ...session,
+        index: index + 1,
+        turn: 0,
+        a: { d: index + 1, l: 2 },
+      })
     const skip = [...used, a.d]
     run({
       ...session,
@@ -201,6 +265,45 @@ function Workspace({ people, setPeople, person }) {
   )
   const L = local(s.lang),
     a = activity(history)
+  a.xp += bonus(journal)
+  a.level = 1 + Math.floor(a.xp / 100)
+  const person = { ...owner, stage: growth(a.xp).stage }
+  const questsLabel = L('Quests', 'Quêtes', 'المغامرات')
+  const checkTitle = L('Checkpoints', 'Bilans', 'اختبارات ثابتة')
+  const customize = () => document.querySelector('.face').click()
+  const checksPanel = (
+    <section className="checks">
+      <h2>{checkTitle}</h2>
+      <p>
+        {L(
+          '18 rounds at level 3, without hints or adaptation. Only finished checks are saved. Results stay separate from XP and your Brain Twin.',
+          '18 tours au niveau 3 sans aide ni adaptation. Seuls les bilans terminés sont enregistrés, sans modifier les XP ni le profil.',
+          '18 جولة في المستوى الثالث دون مساعدة أو تكيّف. تُحفظ الاختبارات المكتملة فقط بمعزل عن النقاط والتقديرات.',
+        )}
+      </p>
+      <button className="link" onClick={checkpoint}>
+        {L('Start checkpoint', 'Commencer le bilan', 'ابدأ الاختبار')}
+        <ArrowRight />
+      </button>
+      {checks
+        .slice()
+        .reverse()
+        .map((rows, i) => (
+          <details key={rows[0].id}>
+            <summary>
+              {new Date(rows[0].id).toLocaleString(locale)} · {accuracy(rows)}{' '}
+              {checks.length - i > 1 &&
+                ' · ' + t(49) + ' ' + accuracy(checks[checks.length - i - 2])}
+            </summary>
+            {domains.map((d) => (
+              <p key={d}>
+                {t(5 + d)} · {accuracy(rows.filter((r) => r.d === d))}
+              </p>
+            ))}
+          </details>
+        ))}
+    </section>
+  )
   const mapProps = {
     t,
     L,
@@ -229,6 +332,9 @@ function Workspace({ people, setPeople, person }) {
           })}
         </span>
       </div>
+      {!s[30] && (
+        <Welcome {...{ person, setPeople, people, s, save, L, t, Fox }} />
+      )}
       {!s[30] && journey}
       <div className={s[30] ? '' : 'dashboard'}>
         <section className="hero">
@@ -257,6 +363,7 @@ function Workspace({ people, setPeople, person }) {
         </section>
         {!s[30] && <MapPanel {...mapProps} compact open={() => go(1)} />}
       </div>
+      <QuestStrip {...{ journal, s, L, next }} />
       <div className="columns">
         <section>
           <div className="line">
@@ -286,6 +393,11 @@ function Workspace({ people, setPeople, person }) {
         </section>
         {!s[30] && (
           <aside>
+            <Friend
+              {...{ person, L, Fox, customize }}
+              xp={a.xp}
+              still={s[29]}
+            />
             {weekly}
             <section className="note">
               <h2>
@@ -340,6 +452,10 @@ function Workspace({ people, setPeople, person }) {
               {t(5 + d)}
             </h2>
             <p>{t(95 + d)}</p>
+            <a className="domainquest" href={'#quests/' + quests[d].domain}>
+              <Gamepad2 size={17} />
+              {quests[d].name}
+            </a>
             <strong>{n ? score + ' ± ' + spread : t(52)}</strong>
             <div className="track">
               {n > 0 && <i style={{ width: score + '%' }} />}
@@ -354,6 +470,7 @@ function Workspace({ people, setPeople, person }) {
         ))}
       </div>
       <p>{t(53)}</p>
+      {checksPanel}
     </>,
     <section>
       <div className="line">
@@ -363,6 +480,10 @@ function Workspace({ people, setPeople, person }) {
         </button>
       </div>
       {rows(domains.map(best))}
+      <button className="link" onClick={() => go(5)}>
+        <Gamepad2 />
+        {questsLabel}
+      </button>
     </section>,
     <section className="coach">
       <div className="mentor">
@@ -435,6 +556,7 @@ function Workspace({ people, setPeople, person }) {
     <>
       {journey}
       {summary(history)}
+      {checksPanel}
       <ProgressPanel {...{ history, t, L, a, locale, start, best }} />
       {sessions.length > 0 && (
         <section>
@@ -489,15 +611,51 @@ function Workspace({ people, setPeople, person }) {
       <button
         className="link"
         onClick={() => {
-          if (confirm(t(85))) record([])
+          if (
+            confirm(
+              L(
+                'Delete this profile’s practice, checkpoints and quest saves?',
+                'Supprimer les exercices, bilans et quêtes de ce profil ?',
+                'حذف التدريب والاختبارات والمغامرات لهذا الملف؟',
+              ),
+            )
+          ) {
+            record([])
+            storeChecks([])
+            saves.current = {}
+            setJournal({})
+            localStorage.removeItem(storeKey)
+          }
         }}
       >
-        {t(84)}
+        {L(
+          'Clear practice, checkpoints and quests',
+          'Effacer les exercices, bilans et quêtes',
+          'مسح التدريب والاختبارات والمغامرات',
+        )}
       </button>
     </>,
+    <Quests
+      {...{
+        s,
+        change,
+        t,
+        L,
+        person,
+        next,
+        best,
+        start,
+        journal,
+        saveQuest,
+        slug,
+      }}
+    />,
   ]
   return (
-    <div className={(s[28] ? 'contrast ' : '') + (s[29] ? 'still' : '')}>
+    <div
+      data-theme={s.theme || 0}
+      className={(s[28] ? 'contrast ' : '') + (s[29] ? 'still' : '')}
+    >
       <header>
         <div className="bar">
           <button className="brand" onClick={() => go(0)}>
@@ -513,7 +671,7 @@ function Workspace({ people, setPeople, person }) {
                   aria-current={page === i ? 'page' : undefined}
                 >
                   <Icon size={18} />
-                  {t(i)}
+                  {i === 5 ? questsLabel : t(i)}
                 </a>
               ))}
             </nav>
@@ -527,14 +685,16 @@ function Workspace({ people, setPeople, person }) {
         </div>
       </header>
       <main>
-        {error && <p role="alert">{t(91)}</p>}
+        {(error || storageError || checkError) && <p role="alert">{t(91)}</p>}
         {session ? (
           session.done ? (
             <section className="game">
               <div className="celebrate">
                 <Fox person={person} mood={8} />
                 <b>
-                  {person.fox} · +{current.length * 10} XP
+                  {session.checkpoint
+                    ? checkTitle
+                    : person.fox + ' · +' + current.length * 10 + ' XP'}
                 </b>
               </div>
               <h1>{t(75)}</h1>
@@ -547,25 +707,34 @@ function Workspace({ people, setPeople, person }) {
           ) : (
             <Game
               key={[session.id, session.index, session.turn].join('-')}
-              {...{ session, t, advance }}
+              {...{ session, t, advance, checkTitle }}
               exit={() => run(null)}
               submit={(r) =>
-                record([
-                  ...history,
-                  { ...r, id: session.id, time: Date.now(), settings: s },
-                ])
+                session.checkpoint
+                  ? collect([
+                      ...pending,
+                      { ...r, id: session.id, time: Date.now() },
+                    ])
+                  : record([
+                      ...history,
+                      { ...r, id: session.id, time: Date.now(), settings: s },
+                    ])
               }
             />
           )
         ) : (
           <>
-            {page !== 0 && <h1>{t(page)}</h1>}
+            {page !== 0 && page !== 5 && <h1>{t(page)}</h1>}
             {pages[page]}
           </>
         )}
         <footer>{t(54)}</footer>
       </main>
-      <dialog ref={dialog} aria-label={t(26)}>
+      <dialog
+        ref={dialog}
+        onClose={() => setQuestOverlayPaused(false)}
+        aria-label={t(26)}
+      >
         <div className="line">
           <h2>{t(26)}</h2>
           <button aria-label={t(40)} onClick={() => dialog.current.close()}>
@@ -592,6 +761,19 @@ function Workspace({ people, setPeople, person }) {
             </select>
           </label>
         ))}
+        <Themes {...{ s, change, L }} />
+        {!session && (
+          <button
+            className="link"
+            onClick={() => {
+              save({ ...s, tour: 1, 30: false })
+              dialog.current.close()
+              go(0)
+            }}
+          >
+            {L('Guided setup', 'Configuration guidée', 'الإعداد الموجّه')}
+          </button>
+        )}
         {[27, 28, 29, 30].map((k) => (
           <label key={k}>
             {t(k)}
@@ -661,7 +843,7 @@ function Ask({ t, ask, topic }) {
     </form>
   )
 }
-function Game({ session, t, submit, advance, exit }) {
+function Game({ session, t, submit, advance, exit, checkTitle }) {
   const { a, turn, index, total } = session,
     { d, l } = a
   const [q] = useState(() => item(a, turn)),
@@ -713,6 +895,7 @@ function Game({ session, t, submit, advance, exit }) {
     <section className="game">
       <div className="line">
         <small>
+          {session.checkpoint && checkTitle + ' · '}
           {index + 1}/{total} · {t(78)} {turn + 1}/3 · {t(25)} {l + 1}
         </small>
         <button onClick={exit}>
@@ -762,7 +945,9 @@ function Game({ session, t, submit, advance, exit }) {
               {t(79)}
             </button>
           )}
-          <button onClick={() => help(true)}>{t(59)}</button>
+          {!session.checkpoint && (
+            <button onClick={() => help(true)}>{t(59)}</button>
+          )}
           {hint && (
             <p role="status">
               {t(63)} · <b dir="ltr">{format(q.answer)}</b>
