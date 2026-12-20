@@ -1,0 +1,139 @@
+import { chromium } from '@playwright/test'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+const browser = await chromium.launch(
+  process.env.EDGE ? { channel: 'msedge' } : {},
+)
+const p = await browser.newPage({ viewport: { width: 1440, height: 1120 } })
+const proc = spawn(
+  process.env.FFMPEG || 'ffmpeg',
+  [
+    '-y',
+    '-loglevel',
+    'error',
+    '-f',
+    'image2pipe',
+    '-framerate',
+    '5',
+    '-i',
+    '-',
+    '-vf',
+    'fps=25,format=yuv420p',
+    '-c:v',
+    'libx264',
+    '-preset',
+    'veryfast',
+    '-crf',
+    '18',
+    '-movflags',
+    '+faststart',
+    'Mindloom-demo.mp4',
+  ],
+  { stdio: ['pipe', 'inherit', 'inherit'] },
+)
+const end = once(proc, 'exit')
+try {
+  p.setDefaultTimeout(4000)
+  await p.goto('http://localhost:5198')
+  await p.waitForSelector('.hero')
+  await p.evaluate(() => document.fonts.ready)
+  const click = (name) => p.getByRole('button', { name, exact: true }).click()
+  async function frame(seconds, caption) {
+    if (caption)
+      await p.evaluate((text) => {
+        let bar =
+          document.querySelector('#caption') || document.createElement('div')
+        bar.id = 'caption'
+        bar.textContent = text
+        bar.style.cssText =
+          'position:fixed;bottom:0;left:0;width:100%;box-sizing:border-box;padding:26px 30px;background:#211f38;text-align:center;color:white;font:700 25px "Manrope Variable";z-index:99999;direction:ltr;pointer-events:none'
+        document.body.append(bar)
+      }, caption)
+    await p.waitForTimeout(185)
+    const pic = await p.screenshot()
+    for (let i = 0; i < Math.round(seconds * 5); i++)
+      if (!proc.stdin.write(pic)) await once(proc.stdin, 'drain')
+  }
+  await frame(
+    5,
+    'Mindloom  /  Short, free cognitive exercises for people who want practice at their own pace.',
+  )
+  await click('Settings')
+  await p.locator('dialog select').first().selectOption('2')
+  await p.locator('dialog select').nth(1).selectOption('1')
+  await p.locator('dialog .primary').click()
+  await frame(
+    5,
+    'Choose Arabic, French or English. Change text size, contrast, motion and session length.',
+  )
+  await p.locator('.settings').click()
+  await p.locator('dialog select').first().selectOption('0')
+  await click('Done')
+  await frame(
+    4,
+    'Let’s try a one-minute session. No account or payment required.',
+  )
+  await click('Start session')
+  for (let i = 0; i < 3; i++) {
+    const digits = (await p.locator('.prompt').innerText()).trim().split(/\s+/)
+    await frame(
+      i ? 1.8 : 4,
+      i
+        ? 'Each round brings a new sequence.'
+        : 'Memorize the sequence. You decide when to hide it.',
+    )
+    await click('Ready')
+    await frame(1.2, 'Recall the digits in order, using a keyboard or touch.')
+    if (i === 1) digits.reverse()
+    for (const x of digits) {
+      await click(x)
+      await frame(0.6)
+    }
+    await frame(
+      2.6,
+      i === 1
+        ? 'A mistake updates the estimate too.'
+        : 'Response time is recorded separately. Only unassisted answers update the model.',
+    )
+    await click(i === 2 ? 'Finish' : 'Next')
+  }
+  await frame(3, 'Every response stays in this browser.')
+  await click('Brain Twin')
+  await frame(
+    6,
+    'The Bayesian model estimates performance and uncertainty. Untested domains stay blank.',
+  )
+  async function nav(i) {
+    await p.locator('nav a').nth(i).click()
+  }
+  await nav(2)
+  await frame(
+    5,
+    'Mindloom compares 30 choices across six domains and five difficulty levels.',
+  )
+  await nav(3)
+  await frame(
+    6,
+    'The coach explains the recommendation using model evidence. An optional local AI routes questions.',
+  )
+  await click('What should I practice?')
+  await frame(
+    5,
+    'The plan balances expected information gain, challenge, practice needs, preference and variety.',
+  )
+  await nav(4)
+  await p.locator('summary').click()
+  await frame(
+    5,
+    'Review the session, including difficulty and timing. These are practice estimates, not clinical scores.',
+  )
+  await nav(0)
+  await frame(
+    5,
+    'The next session now starts in a different domain. Mindloom adapts as you practice.',
+  )
+} finally {
+  proc.stdin.end()
+  await browser.close()
+  console.log('encoder', await end)
+}

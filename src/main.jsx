@@ -1,0 +1,697 @@
+import React, { useEffect, useState, useRef } from 'react'
+import { createRoot } from 'react-dom/client'
+import {
+  House,
+  Brain,
+  Layers,
+  Sparkles,
+  ChartNoAxesColumn,
+  Settings2,
+  Clock3,
+  ArrowRight,
+  ChevronRight,
+  ScanEye,
+  Shuffle,
+  Zap,
+  Shapes,
+  Waypoints,
+  Check,
+  X,
+  SlidersHorizontal,
+  CalendarDays,
+  Flower,
+} from 'lucide-react'
+import '@fontsource-variable/manrope'
+import './style.css'
+import { routeQuestion } from './intent'
+import { profile, plan, rank, accuracy, coachFacts, domains } from './model'
+import { item, check } from './items'
+import { words, locales } from './words'
+const nav = [House, Brain, Layers, Sparkles, ChartNoAxesColumn],
+  icons = [Brain, ScanEye, Shuffle, Zap, Shapes, Waypoints]
+const routes = ['home', 'twin', 'training', 'coach', 'progress']
+const route = () => Math.max(0, routes.indexOf(location.hash.slice(1)))
+const day = (x) => new Date(x).toDateString()
+function useSaved(key, initial) {
+  const [value, set] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(key)) ?? initial
+    } catch {
+      return initial
+    }
+  })
+  const [error, fail] = useState(false)
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      fail(true)
+    }
+  }, [value])
+  return [value, set, error]
+}
+function Badge({ d }) {
+  const Icon = icons[d]
+  return (
+    <span className={'badge b' + d}>
+      <Icon />
+    </span>
+  )
+}
+function App() {
+  const [s, save] = useSaved('mindloom.settings', {
+    lang: 0,
+    mode: 2,
+    fav: -1,
+    count: 3,
+  })
+  const [history, record, error] = useSaved('mindloom.history', [])
+  const [page, setPage] = useState(route),
+    [session, run] = useState(null),
+    [topic, ask] = useState(41),
+    [domain, choose] = useState(-1)
+  const dialog = useRef(),
+    t = words(s.lang),
+    locale = locales[s.lang]
+  const change = (k, v) => save({ ...s, [k]: v })
+  const twin = profile(history),
+    list = plan(history, s, s.count),
+    next = list[0],
+    facts = coachFacts(history, next)
+  const best = (d) => rank(twin, history, s).find((a) => a.d === d)
+  const open = () => dialog.current.showModal()
+  function go(i) {
+    run(null)
+    location.hash = routes[i]
+    setPage(i)
+    window.scrollTo(0, 0)
+  }
+  useEffect(() => {
+    const sync = () => {
+      run(null)
+      setPage(route())
+    }
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+  useEffect(() => {
+    document.documentElement.lang = locale
+    document.documentElement.dir = s.lang === 2 ? 'rtl' : 'ltr'
+    document.documentElement.style.fontSize = s[27] ? '125%' : '100%'
+  }, [s])
+  function start(a) {
+    run({
+      id: Date.now(),
+      a: a || next,
+      total: a ? 1 : s.count,
+      index: 0,
+      turn: 0,
+      used: [],
+    })
+    window.scrollTo(0, 0)
+  }
+  const current = history.filter((r) => r.id === session?.id)
+  function advance() {
+    const { turn, index, used, a, total } = session
+    if (turn < 2) return run({ ...session, turn: turn + 1 })
+    if (index + 1 === total) return run({ ...session, done: true })
+    const skip = [...used, a.d]
+    run({
+      ...session,
+      index: index + 1,
+      turn: 0,
+      used: skip,
+      a: rank(twin, history, s).find((x) => !skip.includes(x.d)),
+    })
+  }
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date()
+    date.setDate(date.getDate() - 6 + i)
+    return { date, n: history.filter((r) => day(r.time) === day(date)).length }
+  })
+  const active = days.filter((x) => x.n).length
+  const note = (
+    <>
+      <b>{t(5 + next.d)}</b> · {t(25)} {facts.level}
+      <p>
+        {facts.reason === 'new'
+          ? t(45) + ' ' + t(5 + next.d).toLocaleLowerCase(locale) + '.'
+          : t(facts.reason === 'uncertain' ? 46 : 47) + '.'}{' '}
+        {t(44)} <strong>{facts.expected}%</strong>.
+      </p>
+    </>
+  )
+  const rows = (items) =>
+    items.map((a) => (
+      <button key={a.d} className="row" onClick={() => start(a)}>
+        <Badge d={a.d} />
+        <span>
+          <b>{t(11 + a.d)}</b>
+          <small>{t(5 + a.d)}</small>
+        </span>
+        <small className="end">
+          {t(25)} {a.l + 1}
+        </small>
+        <ChevronRight size={19} />
+      </button>
+    ))
+  const weekly = (
+    <section>
+      <div className="line">
+        <h2>{t(22)}</h2>
+        <CalendarDays size={19} />
+      </div>
+      <div className="week">
+        {days.map(({ date, n }, i) => (
+          <div key={i} title={date.toLocaleDateString(locale) + ' · ' + n}>
+            <small>
+              {date.toLocaleDateString(locale, {
+                weekday: s.lang === 2 ? 'short' : 'narrow',
+              })}
+            </small>
+            <span className={(n ? 'filled ' : '') + (i === 6 ? 'today' : '')}>
+              {n ? <Check size={16} /> : date.getDate()}
+            </span>
+          </div>
+        ))}
+      </div>
+      <small>
+        {t(57)} · {active} / 7
+      </small>
+    </section>
+  )
+  const home = (
+    <>
+      <div className="line heading">
+        <h1>{t(17)}</h1>
+        <span>
+          {new Date().toLocaleDateString(locale, {
+            weekday: 'long',
+            month: 'long',
+            day: 'numeric',
+          })}
+        </span>
+      </div>
+      <section className="hero">
+        <div className="eyebrow">
+          <Sparkles size={17} />
+          {t(87)}
+        </div>
+        <h2>{t(18)}</h2>
+        <div className="meta">
+          <Clock3 size={17} /> ~{s.count} {t(20)} <span>·</span>
+          <Layers size={17} />
+          {s.count} {t(21)}
+        </div>
+        <button className="primary" onClick={() => start()}>
+          {t(19)}
+          <ArrowRight size={19} />
+        </button>
+      </section>
+      <div className="columns">
+        <section>
+          <div className="line">
+            <h2>{t(2)}</h2>
+            <button className="link" onClick={open}>
+              <SlidersHorizontal size={16} />
+              {t(82)}
+            </button>
+          </div>
+          {rows(list)}
+        </section>
+        {!s[30] && (
+          <aside>
+            {weekly}
+            <section className="note">
+              <h2>
+                <Sparkles size={21} />
+                {t(23)}
+              </h2>
+              {note}
+              <button
+                className="link"
+                onClick={() => {
+                  ask(41)
+                  go(3)
+                }}
+              >
+                {t(24)}
+                <ArrowRight size={16} />
+              </button>
+            </section>
+          </aside>
+        )}
+      </div>
+    </>
+  )
+  const sessions = [...new Set(history.map((r) => r.id))].reverse()
+  const summary = (rs) => (
+    <div className="stats">
+      {[
+        [56, rs.length],
+        [55, accuracy(rs)],
+        [
+          103,
+          (rs.reduce((x, r) => x + r.ms, 0) / 60000).toFixed(1) + ' ' + t(20),
+        ],
+      ].map(([k, v]) => (
+        <div key={k}>
+          <small>{t(k)}</small>
+          <strong>{v}</strong>
+        </div>
+      ))}
+    </div>
+  )
+  const pages = [
+    home,
+    <>
+      <p>{t(51)}</p>
+      <div className="grid">
+        {twin.map(({ d, n, score, spread }) => (
+          <section key={d}>
+            <h2>
+              <Badge d={d} />
+              {t(5 + d)}
+            </h2>
+            <p>{t(95 + d)}</p>
+            <strong>{n ? score + ' ± ' + spread : t(52)}</strong>
+            <div className="track">
+              {n > 0 && <i style={{ width: score + '%' }} />}
+            </div>
+            <small>
+              {t(50)} · {n}
+            </small>
+            <button className="link" onClick={() => start(best(d))}>
+              {t(11 + d)} <ArrowRight size={16} />
+            </button>
+          </section>
+        ))}
+      </div>
+      <p>{t(53)}</p>
+    </>,
+    <section>
+      <div className="line">
+        <h2>{t(38)}</h2>
+        <button className="link" onClick={open}>
+          {t(82)}
+        </button>
+      </div>
+      {rows(domains.map(best))}
+    </section>,
+    <section className="coach">
+      <h2>
+        <Sparkles />
+        {t(23)}
+      </h2>
+      <div className="options">
+        {[41, 42, 43].map((k) => (
+          <button key={k} aria-pressed={topic === k} onClick={() => ask(k)}>
+            {t(k)}
+          </button>
+        ))}
+      </div>
+      <Ask t={t} ask={ask} topic={topic} />
+      <div aria-live="polite">
+        {topic === 41 ? (
+          <>
+            {note}
+            <p>
+              {t(50)} · {facts.count}
+              <br />
+              {t(112)} · {next.gain.toFixed(3)} bits
+              <br />
+              {t(33)} · {t(34 + s.mode)}
+              {s.fav === next.d ? ' · ' + t(113) : ''}
+            </p>
+            <p>{t(114)}</p>
+            {rows([next])}
+          </>
+        ) : topic === 42 ? (
+          <>
+            <p>{t(90)}</p>
+            <select
+              aria-label={t(37)}
+              value={domain < 0 ? next.d : domain}
+              onChange={(e) => choose(+e.target.value)}
+            >
+              {domains.map((d) => (
+                <option key={d} value={d}>
+                  {t(d + 5)}
+                </option>
+              ))}
+            </select>
+            {(() => {
+              let f = coachFacts(history, domain < 0 ? next : best(domain))
+              return (
+                <p>
+                  {f.count
+                    ? t(48) + ' ' + f.recent + ' · ' + t(49) + ' ' + f.previous
+                    : t(81)}
+                </p>
+              )
+            })()}
+          </>
+        ) : (
+          <>
+            <p>{t(80)}</p>
+            {rows(list)}
+            <button className="primary" onClick={() => start()}>
+              {t(19)}
+            </button>
+          </>
+        )}
+      </div>
+    </section>,
+    <>
+      {summary(history)}
+      {sessions.length > 0 && (
+        <section>
+          <h2>{t(110)}</h2>
+          <small>{t(111)}</small>
+          {sessions
+            .slice(0, 7)
+            .reverse()
+            .map((id) => {
+              const rs = history.filter((r) => r.id === id && !r.hints)
+              return (
+                <div className="trend" key={id}>
+                  <small>
+                    {new Date(id).toLocaleString(locale, {
+                      month: 'short',
+                      day: 'numeric',
+                      hour: 'numeric',
+                      minute: '2-digit',
+                    })}
+                  </small>
+                  <div className="track">
+                    <i style={{ width: rs.length ? accuracy(rs) : 0 }} />
+                  </div>
+                  <b>{accuracy(rs)}</b>
+                </div>
+              )
+            })}
+        </section>
+      )}
+      {weekly}
+      <section>
+        <h2>{t(83)}</h2>
+        {!sessions.length && <p>{t(81)}</p>}
+        {sessions.map((id) => {
+          const rs = history.filter((r) => r.id === id)
+          return (
+            <details key={id}>
+              <summary>
+                {new Date(id).toLocaleString(locale)} · {accuracy(rs)} ·{' '}
+                {rs.length} {t(56)}
+              </summary>
+              {rs.map((r, i) => (
+                <p key={i}>
+                  {t(5 + r.d)} · {t(25)} {r.l + 1} · {r.ok ? '✓' : '×'}{' '}
+                  {r.hints ? t(59) : ''} · {r.ms} ms
+                </p>
+              ))}
+            </details>
+          )
+        })}
+      </section>
+      <button
+        className="link"
+        onClick={() => {
+          if (confirm(t(85))) record([])
+        }}
+      >
+        {t(84)}
+      </button>
+    </>,
+  ]
+  return (
+    <div className={(s[28] ? 'contrast ' : '') + (s[29] ? 'still' : '')}>
+      <header>
+        <div className="bar">
+          <button className="brand" onClick={() => go(0)}>
+            <Flower size={35} strokeWidth={2.5} />
+            Mindloom
+          </button>
+          {!session && (
+            <nav>
+              {nav.map((Icon, i) => (
+                <a
+                  key={i}
+                  href={'#' + routes[i]}
+                  aria-current={page === i ? 'page' : undefined}
+                >
+                  <Icon size={18} />
+                  {t(i)}
+                </a>
+              ))}
+            </nav>
+          )}
+          <button className="settings" aria-label={t(26)} onClick={open}>
+            <Settings2 size={22} />
+          </button>
+        </div>
+      </header>
+      <main>
+        {error && <p role="alert">{t(91)}</p>}
+        {session ? (
+          session.done ? (
+            <section className="game">
+              <h1>{t(75)}</h1>
+              {summary(current)}
+              <button className="primary" onClick={() => go(1)}>
+                {t(1)}
+              </button>
+              <button onClick={() => go(0)}>{t(76)}</button>
+            </section>
+          ) : (
+            <Game
+              key={[session.id, session.index, session.turn].join('-')}
+              {...{ session, t, advance }}
+              exit={() => run(null)}
+              submit={(r) =>
+                record([
+                  ...history,
+                  { ...r, id: session.id, time: Date.now(), settings: s },
+                ])
+              }
+            />
+          )
+        ) : (
+          <>
+            {page !== 0 && <h1>{t(page)}</h1>}
+            {pages[page]}
+          </>
+        )}
+        <footer>{t(54)}</footer>
+      </main>
+      <dialog ref={dialog} aria-label={t(26)}>
+        <div className="line">
+          <h2>{t(26)}</h2>
+          <button aria-label={t(40)} onClick={() => dialog.current.close()}>
+            <X />
+          </button>
+        </div>
+        {[
+          ['lang', 31, ['English', 'Français', 'العربية']],
+          ['count', 32, [1, 2, 3, 4, 5, 6].map((n) => '~' + n + ' ' + t(20))],
+          ['mode', 33, [34, 35, 36].map(t)],
+          ['fav', 37, [38, 5, 6, 7, 8, 9, 10].map(t)],
+        ].map(([k, label, opts]) => (
+          <label key={k}>
+            {t(label)}
+            <select value={s[k]} onChange={(e) => change(k, +e.target.value)}>
+              {opts.map((v, i) => (
+                <option
+                  key={i}
+                  value={i + (k === 'count' ? 1 : k === 'fav' ? -1 : 0)}
+                >
+                  {v}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+        {[27, 28, 29, 30].map((k) => (
+          <label key={k}>
+            {t(k)}
+            <input
+              type="checkbox"
+              checked={!!s[k]}
+              onChange={() => change(k, !s[k])}
+            />
+          </label>
+        ))}
+        <button className="primary" onClick={() => dialog.current.close()}>
+          {t(39)}
+        </button>
+      </dialog>
+    </div>
+  )
+}
+function Ask({ t, ask, topic }) {
+  const [status, set] = useState(0)
+  async function send(e) {
+    e.preventDefault()
+    const question = e.target.elements.question.value.trim()
+    if (!question) return
+    set(1)
+    try {
+      let intent = routeQuestion(question)
+      if (!intent) {
+        const r = await fetch('/api/coach', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question }),
+        })
+        intent = (await r.json()).intent
+      }
+      const id = ['why', 'progress', 'routine', 'other'].indexOf(intent)
+      if (id < 0) throw Error()
+      if (id === 3) return set(108)
+      ask(41 + id)
+      set(41 + id)
+    } catch {
+      set(107)
+    }
+  }
+  return (
+    <form onSubmit={send}>
+      <small>{t(109)}</small>
+      <div className="line">
+        <input
+          type="text"
+          name="question"
+          maxLength={240}
+          required
+          aria-label={t(105)}
+          placeholder={t(105)}
+        />
+        <button disabled={status === 1}>{t(106)}</button>
+      </div>
+      <p role="status">
+        {status === 1
+          ? '…'
+          : status >= 107
+            ? t(status)
+            : status === topic
+              ? t(status)
+              : ''}
+      </p>
+    </form>
+  )
+}
+function Game({ session, t, submit, advance, exit }) {
+  const { a, turn, index, total } = session,
+    { d, l } = a
+  const [q] = useState(() => item(a, turn)),
+    [preview, show] = useState(!d),
+    [digits, type] = useState([]),
+    [hint, help] = useState(false),
+    [result, set] = useState(null),
+    [start] = useState(() => performance.now())
+  const title = useRef(),
+    forward = useRef()
+  useEffect(() => {
+    title.current.focus()
+  }, [])
+  useEffect(() => {
+    if (result !== null) forward.current.focus()
+  }, [result])
+  const format = (x) =>
+    x === 'odd'
+      ? t(73)
+      : x === 'even'
+        ? t(74)
+        : Array.isArray(x)
+          ? x.join(' ')
+          : x
+  function answer(v) {
+    if (result !== null) return
+    if (!d) {
+      v = [...digits, v]
+      type(v)
+      if (v.length < q.answer.length) return
+    }
+    const ok = check(q, v)
+    set(ok)
+    submit({
+      d,
+      l,
+      ok,
+      ms: Math.round(performance.now() - start),
+      hints: +hint,
+      error: ok ? null : q.key,
+      attempts: 1,
+      input: v,
+      expected: q.answer,
+      stimulus: q.prompt,
+    })
+  }
+  const last = turn === 2 && index + 1 === total
+  return (
+    <section className="game">
+      <div className="line">
+        <small>
+          {index + 1}/{total} · {t(78)} {turn + 1}/3 · {t(25)} {l + 1}
+        </small>
+        <button onClick={exit}>
+          {t(77)} <X size={17} />
+        </button>
+      </div>
+      <h1 tabIndex="-1" ref={title}>
+        {t(11 + d)}
+      </h1>
+      <p>
+        {t([preview ? 65 : 66, 67, q.key === 'shape' ? 69 : 68, 70, 71, 72][d])}
+      </p>
+      <div className="prompt" dir="ltr">
+        {!d && !preview
+          ? q.answer.map((_, i) => digits[i] ?? '_').join(' ')
+          : q.prompt}
+      </div>
+      {result !== null ? (
+        <div role="status">
+          <h2>
+            {result ? t(62) : t(63) + ' · '}{' '}
+            {!result && <b dir="ltr">{format(q.answer)}</b>}
+          </h2>
+          <button ref={forward} className="primary" onClick={advance}>
+            {t(last ? 61 : 60)}
+            <ArrowRight />
+          </button>
+        </div>
+      ) : preview ? (
+        <button className="primary" onClick={() => show(false)}>
+          {t(64)}
+        </button>
+      ) : (
+        <>
+          <div dir="ltr" className={'choices ' + (!d ? 'digits' : '')}>
+            {q.options.map((v) => (
+              <button key={v} onClick={() => answer(v)}>
+                {format(v)}
+              </button>
+            ))}
+          </div>
+          {!d && (
+            <button
+              disabled={!digits.length}
+              onClick={() => type(digits.slice(0, -1))}
+            >
+              {t(79)}
+            </button>
+          )}
+          <button onClick={() => help(true)}>{t(59)}</button>
+          {hint && (
+            <p role="status">
+              {t(63)} · <b dir="ltr">{format(q.answer)}</b>
+              <br />
+              {t(89)}
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+createRoot(document.getElementById('root')).render(<App />)

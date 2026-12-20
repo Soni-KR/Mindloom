@@ -1,0 +1,75 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { item, check } from './src/items.js'
+import {
+  profile,
+  plan,
+  rank,
+  domains,
+  levels,
+  coachFacts,
+} from './src/model.js'
+import { validate } from './coach.mjs'
+import { words } from './src/words.js'
+test('Posterior shifts with difficulty and ignores hints', () => {
+  const estimate = (l, ok = true, hints = 0) =>
+    profile([{ d: 0, l, ok, hints }])[0]
+  assert.ok(estimate(4).mean > estimate(1).mean)
+  assert.ok(estimate(2, false).mean < 0)
+  assert.ok(estimate(2).sd < profile([])[0].sd)
+  assert.deepEqual(estimate(2, true, 1), profile([])[0])
+})
+test('All candidates and distinct plans', () => {
+  for (let mode = 0; mode < 3; mode++) {
+    const list = rank(profile([]), [], { mode })
+    assert.equal(list.length, 30)
+    assert.ok(list.every((x) => x.gain >= 0 && x.chance > 0 && x.chance < 1))
+    assert.equal(new Set(plan([], { mode }, 6).map((a) => a.d)).size, 6)
+    assert.equal(plan([], { mode, fav: 5 }, 1)[0].d, 5)
+  }
+})
+test('All tasks have a reachable solution', () => {
+  for (let d of domains)
+    for (let l of levels)
+      for (let i = 0; i < 30; i++) {
+        const q = item({ d, l }, i)
+        assert.ok(check(q, q.answer))
+        assert.equal(new Set(q.options).size, q.options.length)
+        assert.ok([q.answer].flat().every((v) => q.options.includes(v)))
+      }
+})
+test('50 coach profiles preserve evidence and recommendation', () => {
+  for (let n = 0; n < 50; n++) {
+    const history = Array.from({ length: n }, (_, i) => ({
+      d: i % 6,
+      l: i % 5,
+      ok: i % 3 !== 0,
+      hints: i % 7 === 0,
+    }))
+    const a = plan(history, {}, 1)[0],
+      f = coachFacts(history, a)
+    assert.equal(f.domain, a.d)
+    assert.equal(f.level, a.l + 1)
+    assert.equal(f.expected, Math.round(a.chance * 100))
+    assert.equal(f.count, history.filter((r) => r.d === a.d && !r.hints).length)
+  }
+  assert.throws(() => validate('{"intent":"diagnose"}'))
+  assert.deepEqual(validate('{"intent":"why","score":200}'), { intent: 'why' })
+})
+test('All locales have complete strings', () => {
+  for (let i = 0; i <= 114; i++)
+    for (let lang = 0; lang < 3; lang++) assert.ok(words(lang)(i))
+})
+
+import { routeQuestion } from './src/intent.js'
+test('Offline routing in three languages', () => {
+  for (const q of [
+    'Why this exercise?',
+    'Pourquoi cet exercice ?',
+    'لماذا هذا التمرين؟',
+  ])
+    assert.equal(routeQuestion(q), 'why')
+  assert.equal(routeQuestion('Comment est ma progression ?'), 'progress')
+  assert.equal(routeQuestion('ما الذي أتدرب عليه اليوم؟'), 'routine')
+  assert.equal(routeQuestion('Do I have dementia?'), 'other')
+})

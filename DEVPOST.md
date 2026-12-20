@@ -1,0 +1,29 @@
+# Mindloom · AI for Social Good
+
+**Short description**
+
+Free, multilingual cognitive practice that adapts to your answers, shows uncertainty and explains each recommendation.
+
+**Who it serves**
+
+People who want brief practice sessions may face subscription costs, language barriers or rigid timers. Mindloom supports English, French and right-to-left Arabic, with adjustable sessions, keyboard controls, contrast, text size and motion settings.
+
+**How it works**
+
+Six exercises collect evidence about performance at different difficulty levels. A Bayesian model estimates a distribution for each domain. A recommender compares 30 exercise and level combinations using expected information gain, challenge, practice need, preference and variety. The coach explains its decision with verified data. Optional local language processing routes questions to those explanations. Personal answers remain in the browser.
+
+**What we learned**
+
+In a synthetic comparison, the adaptive strategy kept 57.4% of trials in our target challenge band. A simpler heuristic achieved lower estimation error. We need real participant feedback and item calibration before drawing conclusions about impact. Mindloom is a practice tool without diagnostic claims.
+
+**Prior work disclosure**
+
+We built on the AI4Brain concept, six domains and four small exercise helpers for sequences, targets, rules and patterns. During ForgeHacks we created the standalone Mindloom application, new exercise variants, Bayesian model, adaptive ranking, multilingual dashboard, evidence-based coach, local storage, simulator and demonstration. Codex assisted with development and testing.
+
+**Submission checklist for the team**
+
+- List each participant on Devpost.
+- Share the private repository with the judges or make it public before judging.
+- Publish the captioned MP4 and provide its public URL.
+- Attach the screenshots and confirm the prior work description.
+

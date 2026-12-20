@@ -1,0 +1,61 @@
+# Mindloom
+
+**ForgeHacks December 2026 · AI for Social Good**
+
+Mindloom helps people with limited time, connectivity or access to paid tools practice six cognitive skills. It offers short, adjustable sessions in English, French and Arabic. The app uses a Bayesian recommender to decide what to practice next and shows how much evidence supports each estimate.
+
+[Watch the captioned demo](Mindloom-demo.mp4) · [Arabic mobile view](mobile.png) · [Simulation results](results.json)
+
+![Mindloom home page](home.png)
+
+## Try it
+
+Use Node 24 and npm. Run `npm ci`, then `npm run dev` and visit http://localhost:5198. No account, database, API key or GPU is required for the core experience. For static hosting run `npm run build` and serve the contents of dist. Hash routes work without server rewrites.
+
+1. Open Settings. Pick a language, session length, goal and optional focus. Large text, contrast, reduced motion and a simpler home view are available.
+2. Start a session or pick one exercise under Training. Use Tab and Enter or Space. Each exercise has three rounds. Memory previews are self-paced. Hints reveal the solution and exclude that round from estimation.
+3. Open Brain Twin to see which domains have evidence. Ask the coach why an exercise was selected. Use Progress to inspect sessions or clear answers.
+
+Exercise responses, settings, timestamps and durations are stored in this browser's local storage. Anyone using the same browser profile may see the history. Clearing site data removes it. There is no account sync. Returning to another page during a session keeps submitted rounds and ends the session.
+
+## What the AI does
+
+```mermaid
+flowchart LR
+  A[Six exercises] --> B[Local trial log]
+  B --> C[Difficulty-aware likelihood]
+  C --> D[Six Bayesian posteriors]
+  D --> E[Rank 30 choices]
+  E --> F[Next exercise]
+  F --> A
+  E --> G[Evidence-based coach]
+  D --> H[Brain Twin]
+  B --> I[Progress]
+```
+
+- **Measurement.** Sequence recall, target search, changing classification rules, number matching, pattern completion and route ordering each have five levels. A round records its prompt, expected and actual answer, error category, assistance, elapsed time and settings. Time includes thinking, preview and interruptions. It never lowers a score. Speed practice therefore measures matching correctness in the model.
+- **Estimation.** Each domain starts with a discretized standard normal prior on 81 points from −4 to 4. The success likelihood is sigmoid(ability − difficulty), with difficulties −2 through 2. Each unassisted observation reweights and normalizes that distribution. The display rescales its mean and standard deviation to a 0–100 scale. Blank domains have no unassisted observations. These are uncalibrated exercise estimates. They have no clinical interpretation.
+- **Recommendation.** Expected information gain in bits is binary entropy of predicted success minus expected conditional entropy. We compare that gain, proximity to 75% predicted success, estimated practice need, chosen focus, variety over the last five responses and a repeat penalty. Explore, Practice and Balanced change their weights in [model.js](src/model.js). The system re-ranks after each exercise and avoids duplicate domains within a session. Duration assumes about 20 seconds per round. There is no countdown.
+- **Coach.** The model determines the recommendation. Fixed multilingual templates display verified estimates, observed accuracy and the plan. Common questions route locally. In development or Vite preview, unmatched questions can use a local Ollama server at 127.0.0.1:11434 with gemma3:4b or MINDLOOM_MODEL. Only the question goes to this optional service. The server accepts one of four intent labels and drops other model output. There is no generated medical advice or model-authored score. Static hosting has no model endpoint. The local model timed out intermittently in testing, so the three topic buttons remain available.
+
+## Evaluation
+
+Run `npm test` for model, exercise, language and coach checks including 50 generated evidence profiles. These are deterministic tests, not 50 LLM conversations. Run `npm run evaluate` to reproduce [results.json](results.json). With the dev server running, install Playwright Chromium via `npx playwright install chromium` and run `npm run browser`. Set EDGE=1 to use installed Microsoft Edge. The browser script exercises all six domains and checks layout overflow at 375, 768, 1024 and 1440 pixels with enlarged text in all languages. The optional demo script uses the same browser and requires FFmpeg on PATH or FFMPEG set to its executable.
+
+One hundred simulated users each answered 60 trials grouped in threes. Shared uniform ability profiles and response draws, domain-specific slopes, a guessing floor and a lapse ceiling deliberately differ from the estimator. The fixed strategy rotates domains at level 3. The heuristic moves one level after each block based on majority success. The adaptive strategy re-ranks in Balanced mode after each block with no within-session exclusions. MAE is mean absolute error in latent ability units. The raw baseline uses smoothed log odds of accuracy without difficulty adjustment.
+
+| Selection | Raw MAE | Bayesian MAE after 18 | Bayesian MAE after 60 | RMSE after 60 | Within one SD | True success chance 60–85% |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random | .784 | .828 | .641 | .790 | 56.5% | 27.7% |
+| Fixed | .567 | .758 | .560 | .692 | 57.7% | 38.4% |
+| Heuristic | .705 | .758 | .540 | .682 | 58.7% | 34.1% |
+| Adaptive | .920 | .774 | .578 | .727 | 59.3% | 57.4% |
+
+Adaptive selection spent the most trials in the challenge band. The heuristic had the lowest final estimation error. Uncertainty coverage suggests a need for calibration. The simulation cannot demonstrate real-world cognitive improvement. No volunteer study or formal accessibility audit has been completed.
+
+## Prior work and event contributions
+
+Mindloom builds on AI4Brain's cognitive practice concept, six-domain framing and earlier Brain Twin ideas. The first commit isolates four pre-existing TypeScript helpers from AI4Brain's src/games folders in [src/legacy](src/legacy). They supply the sequence bank and comparison, target positions, rule/card data and number puzzles. A new repository does not make those contributions new.
+
+For ForgeHacks we built a separate application, including the new interface and landscape illustration, multilingual and accessible controls, exercise runner and variants, quick matching and route puzzles, trial storage, Bayesian estimator, information-gain ranking, evidence-based coach, local intent integration, analytics, simulation, tests and demo. OpenAI Codex assisted with implementation, testing and documentation. The original project's database, credentials, Git history and application shell are excluded.
+

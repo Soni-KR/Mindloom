@@ -1,0 +1,50 @@
+[
+  {
+    "strategy": "Random",
+    "rawMAE": 0.784,
+    "MAE18": 0.828,
+    "MAE60": 0.641,
+    "RMSE": 0.79,
+    "coverage": 0.565,
+    "bits": 0.071,
+    "challenge": 0.277,
+    "domains": 5.75,
+    "switch": 0.844
+  },
+  {
+    "strategy": "Fixed",
+    "rawMAE": 0.567,
+    "MAE18": 0.758,
+    "MAE60": 0.56,
+    "RMSE": 0.692,
+    "coverage": 0.577,
+    "bits": 0.09,
+    "challenge": 0.384,
+    "domains": 6,
+    "switch": 1
+  },
+  {
+    "strategy": "Heuristic",
+    "rawMAE": 0.705,
+    "MAE18": 0.758,
+    "MAE60": 0.54,
+    "RMSE": 0.682,
+    "coverage": 0.587,
+    "bits": 0.091,
+    "challenge": 0.341,
+    "domains": 6,
+    "switch": 1
+  },
+  {
+    "strategy": "Adaptive",
+    "rawMAE": 0.92,
+    "MAE18": 0.774,
+    "MAE60": 0.578,
+    "RMSE": 0.727,
+    "coverage": 0.593,
+    "bits": 0.08,
+    "challenge": 0.574,
+    "domains": 6,
+    "switch": 1
+  }
+]
