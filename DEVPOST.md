@@ -18,7 +18,7 @@ In a synthetic comparison, the adaptive strategy kept 57.4% of trials in our tar
 
 **Prior work disclosure**
 
-We built on the AI4Brain concept, six domains and four small exercise helpers for sequences, targets, rules and patterns. We also reused the six-region brain artwork, radar geometry, fox sprites and atlas helper, and adapted earlier dashboard and progress layouts. The six playable worlds, Canvas engine, landscape and terrain artwork, game tests and fox growth ornaments originated in AI4Brain. We integrated them with the new recommender, profile-specific saves, companion customization, one-time sector XP, onboarding, themes and independent checkpoints. During ForgeHacks we created the standalone Mindloom application, new exercise variants, Bayesian model, adaptive ranking, multilingual dashboard, evidence-based coach, local storage, simulator and demonstration. Codex assisted with development and testing.
+We built on the AI4Brain concept, six domains and four small exercise helpers for sequences, targets, rules and patterns. We also reused the six-region brain artwork, radar geometry and earlier explorer and player-card concepts. We adapted these into personalized human avatars, downloadable six-stat cards and an interactive annual activity calendar. The six playable worlds, Canvas engine, landscape and terrain artwork, and game tests originated in AI4Brain. We integrated them with the new recommender, profile-specific saves, companion customization, one-time sector XP, onboarding, themes and independent checkpoints. During ForgeHacks we created the standalone Mindloom application, new exercise variants, Bayesian model, adaptive ranking, multilingual dashboard, evidence-based coach, local storage, simulator and demonstration. Codex assisted with development and testing.
 
 **Submission checklist for the team**
 
@@ -26,6 +26,7 @@ We built on the AI4Brain concept, six domains and four small exercise helpers fo
 - Share the private repository with the judges or make it public before judging.
 - Publish the captioned MP4 and provide its public URL.
 - Attach the screenshots and confirm the prior work description.
+
 
 
 

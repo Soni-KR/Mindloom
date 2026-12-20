@@ -16,7 +16,7 @@ try {
   if (process.env.CAPTURE)
     await p.screenshot({ path: 'home.png', fullPage: true })
   await click('Settings')
-  await p.locator('select').nth(1).selectOption('6')
+  await p.locator('dialog[open] select').nth(1).selectOption('6')
   await click('Done')
   await click('Start session')
   for (let i = 0; i < 18; i++) {
@@ -50,6 +50,29 @@ try {
   await p.locator('nav a').nth(4).click()
   await p.waitForSelector('.heat')
   assert.equal(await p.locator('.heat button').count(), 28)
+  assert.equal(await p.locator('.matrix button').count(), 365)
+  await p.locator('.matrix button').last().press('ArrowUp')
+  assert.equal(
+    await p.locator('.matrix button').nth(363).getAttribute('aria-pressed'),
+    'true',
+  )
+  await p.locator('.matrix button').nth(363).press('ArrowDown')
+  const downloaded = p.waitForEvent('download')
+  await click('Download card')
+  const card = await downloaded
+  assert.match(card.suggestedFilename(), /Explorer.svg/)
+  const source = await (
+    await import('node:fs/promises')
+  ).readFile(await card.path(), 'utf8')
+  assert.equal(
+    await p.evaluate(
+      (x) =>
+        new DOMParser().parseFromString(x, 'image/svg+xml').documentElement
+          .nodeName,
+      source,
+    ),
+    'svg',
+  )
   assert.equal(await p.locator('.award.won').count(), 2)
   if (process.env.CAPTURE)
     await p.screenshot({ path: 'progress.png', fullPage: true })
@@ -58,17 +81,17 @@ try {
   await click('Profiles')
   await click('New profile')
   await p.getByLabel('Your name').fill('Sam')
-  await p.getByLabel('Fox name').fill('Pip')
-  await click('Pixel')
+  await p.getByLabel('Headwear').selectOption('2')
+  await p.getByLabel('Jersey number').selectOption('23')
   await click('Save profile')
   await p.locator('nav a').first().click()
   await p.waitForSelector('.host')
   assert.match(await p.locator('h1').innerText(), /Sam/)
-  assert.equal(await p.locator('.host').innerText(), 'Pip')
+  assert.equal(await p.locator('.host > span:last-child').innerText(), 'Sam')
   assert.match(await p.locator('.journey').innerText(), /0 XP/)
   await p.reload()
   await p.waitForSelector('.host')
-  assert.match(await p.locator('.host .fox').getAttribute('style'), /pixel/)
+  assert.equal(await p.locator('.host svg text').textContent(), '23')
   await click('Profiles')
   await click('Explorer')
   assert.match(await p.locator('.journey').innerText(), /180 XP/)
@@ -89,7 +112,7 @@ try {
   for (const lang of [0, 1, 2]) {
     await p.locator('.settings').click()
 
-    await p.locator('dialog select').first().selectOption(String(lang))
+    await p.locator('dialog[open] select').first().selectOption(String(lang))
     await p.locator('dialog[open] input').first().check()
     await p.locator('dialog[open] .primary').click()
     for (const width of [375, 768, 1024, 1440]) {

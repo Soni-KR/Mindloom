@@ -10,7 +10,7 @@
   align-items: center;
   gap: 0.65rem;
 }
-.fox {
+.avatar {
   display: inline-block;
   width: 44px;
   height: 44px;
@@ -56,7 +56,7 @@
   flex: 1;
   font-size: 0.8rem;
 }
-.skins .fox {
+.skins .avatar {
   width: 80px;
   height: 80px;
 }
@@ -156,14 +156,14 @@ progress::-webkit-progress-value {
   overflow-wrap: anywhere;
   font-size: 0.9rem;
 }
-.host .fox {
+.host .avatar {
   width: 100%;
   aspect-ratio: 1;
   height: auto;
   filter: drop-shadow(0 10px 5px #30205733);
 }
-.celebrate .fox,
-.mentor .fox {
+.celebrate .avatar,
+.mentor .avatar {
   width: 100px;
   height: 100px;
 }
@@ -223,7 +223,7 @@ progress::-webkit-progress-value {
 .plot g:focus-visible {
   outline: none;
 }
-.mapfox {
+.mapavatar {
   position: absolute;
   left: 50%;
   top: 49%;
@@ -235,7 +235,7 @@ progress::-webkit-progress-value {
   pointer-events: none;
   box-shadow: 0 3px 10px #40306232;
 }
-.mapfox .fox {
+.mapavatar .avatar {
   width: 100%;
   height: auto;
   aspect-ratio: 1;
@@ -435,7 +435,7 @@ progress::-webkit-progress-value {
   .domainrow small {
     font-size: 0.72rem;
   }
-  .skins .fox {
+  .skins .avatar {
     width: 56px;
     height: 56px;
   }
@@ -456,14 +456,14 @@ progress::-webkit-progress-value {
     flex-direction: row;
     margin: 0;
   }
-  .mentor .fox {
+  .mentor .avatar {
     width: 55px;
     height: 55px;
   }
   .atlas {
     padding: 1rem;
   }
-  .mapfox {
+  .mapavatar {
     border-width: 1px;
   }
   .analytics .line {

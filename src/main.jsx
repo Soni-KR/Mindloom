@@ -26,7 +26,7 @@ import '@fontsource-variable/manrope'
 import './style.css'
 import { activity } from './activity'
 import {
-  Fox,
+  Avatar,
   People,
   Journey,
   MapPanel,
@@ -42,6 +42,7 @@ import { Welcome, Friend, Themes } from './Companion'
 import { bonus, growth, quests } from './journey'
 import { setQuestOverlayPaused } from './adventure/quest-interruption'
 import './play.css'
+import { PlayerCard, Heatmap } from './Record'
 const nav = [House, Brain, Layers, Sparkles, ChartNoAxesColumn, Gamepad2],
   icons = [Brain, ScanEye, Shuffle, Zap, Shapes, Waypoints]
 const routes = ['home', 'twin', 'training', 'coach', 'progress', 'quests']
@@ -77,7 +78,7 @@ function Badge({ d }) {
 function App() {
   const [people, setPeople] = useSaved('mindloom.people', {
     active: 'first',
-    list: [{ id: 'first', name: 'Explorer', fox: 'Luma', skin: 0 }],
+    list: [{ id: 'first', name: 'Explorer' }],
   })
   const person = people.list.find((p) => p.id === people.active)
   return <Workspace key={person.id} {...{ people, setPeople, person }} />
@@ -333,18 +334,22 @@ function Workspace({ people, setPeople, person: owner }) {
         </span>
       </div>
       {!s[30] && (
-        <Welcome {...{ person, setPeople, people, s, save, L, t, Fox }} />
+        <Welcome {...{ person, setPeople, people, s, save, L, t, Avatar }} />
       )}
       {!s[30] && journey}
       <div className={s[30] ? '' : 'dashboard'}>
         <section className="hero">
           <button
             className="host"
-            aria-label={person.fox}
+            aria-label={L(
+              'Edit explorer',
+              'Modifier le personnage',
+              'تعديل الشخصية',
+            )}
             onClick={() => document.querySelector('.face').click()}
           >
-            <Fox person={person} live still={s[29]} />
-            <span>{person.fox}</span>
+            <Avatar person={person} live still={s[29]} />
+            <span>{person.name}</span>
           </button>
           <div className="eyebrow">
             <Sparkles size={17} />
@@ -394,14 +399,22 @@ function Workspace({ people, setPeople, person: owner }) {
         {!s[30] && (
           <aside>
             <Friend
-              {...{ person, L, Fox, customize }}
+              {...{ person, L, Avatar, customize }}
               xp={a.xp}
               still={s[29]}
             />
+            <a className="cardlink" href="#progress">
+              {L(
+                'My player card & activity',
+                'Ma carte et mon activité',
+                'بطاقتي ونشاطي',
+              )}
+              <ArrowRight size={18} />
+            </a>
             {weekly}
             <section className="note">
               <h2>
-                <Fox person={person} mood={4} />
+                <Avatar person={person} mood={4} />
                 {t(23)}
               </h2>
               {note}
@@ -443,6 +456,10 @@ function Workspace({ people, setPeople, person: owner }) {
     home,
     <>
       <MapPanel {...mapProps} />
+      <PlayerCard
+        key={checks.length}
+        {...{ person, t, L, a, twin, checks, journal, locale, customize }}
+      />
       <p>{t(51)}</p>
       <div className="grid">
         {twin.map(({ d, n, score, spread }) => (
@@ -487,8 +504,8 @@ function Workspace({ people, setPeople, person: owner }) {
     </section>,
     <section className="coach">
       <div className="mentor">
-        <Fox person={person} live still={s[29]} />
-        {person.fox}
+        <Avatar person={person} live still={s[29]} />
+        {person.name}
       </div>
       <h2>
         <Sparkles />
@@ -555,6 +572,11 @@ function Workspace({ people, setPeople, person: owner }) {
     </section>,
     <>
       {journey}
+      <Heatmap {...{ t, L, locale, history, checks, journal }} />
+      <PlayerCard
+        key={checks.length}
+        {...{ person, t, L, a, twin, checks, journal, locale, customize }}
+      />
       {summary(history)}
       {checksPanel}
       <ProgressPanel {...{ history, t, L, a, locale, start, best }} />
@@ -690,11 +712,11 @@ function Workspace({ people, setPeople, person: owner }) {
           session.done ? (
             <section className="game">
               <div className="celebrate">
-                <Fox person={person} mood={8} />
+                <Avatar person={person} mood={8} />
                 <b>
                   {session.checkpoint
                     ? checkTitle
-                    : person.fox + ' · +' + current.length * 10 + ' XP'}
+                    : person.name + ' · +' + current.length * 10 + ' XP'}
                 </b>
               </div>
               <h1>{t(75)}</h1>

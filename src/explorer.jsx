@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef } from 'react'
 import {
   Plus,
   Check,
@@ -13,12 +13,13 @@ import {
   LockKeyhole,
   Download,
 } from 'lucide-react'
-import { atlasCell } from './legacy/fox-atlas.ts'
+import { Avatar, Studio } from './Avatar'
+export { Avatar }
 import { REGIONS } from './legacy/regions'
 import { RADAR_AXES, radarPoint, radarGeometry } from './legacy/radar.ts'
 import { accuracy, domains } from './model'
 import './explorer.css'
-import { Outfit, StyleKit } from './Companion'
+
 const colors = [
   '#9971e8',
   '#53a8a4',
@@ -27,53 +28,7 @@ const colors = [
   '#5d8acb',
   '#ce7791',
 ]
-const styleNames = ['Spark', 'Calm', 'Pixel']
 export const local = (lang) => (en, fr, ar) => [en, fr, ar][lang]
-export function Fox({ person, mood, live = false, still = false }) {
-  const ref = useRef()
-  const [cell, look] = useState(4)
-  const [pet, react] = useState(false)
-  useEffect(() => {
-    if (
-      !live ||
-      still ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches
-    )
-      return
-    function follow(e) {
-      const box = ref.current.getBoundingClientRect()
-      const axis = (n, size) => (n < 0 ? 0 : n > size ? 2 : 1)
-      look(
-        axis(e.clientX - box.left, box.width) +
-          3 * axis(e.clientY - box.top, box.height),
-      )
-    }
-    window.addEventListener('pointermove', follow)
-    return () => window.removeEventListener('pointermove', follow)
-  }, [live, still])
-  const reaction = pet ? 1 : mood
-  const path = ['', 'calm/', 'pixel/'][person.skin]
-  return (
-    <span
-      className={'fox ' + (live ? 'living' : '')}
-      ref={ref}
-      onPointerEnter={() => live && !still && react(true)}
-      onPointerLeave={() => react(false)}
-      aria-hidden="true"
-      style={{
-        ...atlasCell(reaction ?? (still ? 4 : cell)),
-        backgroundImage:
-          'url(/mascots/' +
-          path +
-          'fox-' +
-          (reaction == null ? 'directions' : 'reactions') +
-          '.webp)',
-      }}
-    >
-      <Outfit person={person} />
-    </span>
-  )
-}
 export function People({ people, person, setPeople, t, L }) {
   const dialog = useRef()
   const [draft, edit] = useState(person)
@@ -95,7 +50,7 @@ export function People({ people, person, setPeople, t, L }) {
         aria-label={L('Profiles', 'Profils', 'الملفات الشخصية')}
         onClick={open}
       >
-        <Fox person={person} />
+        <Avatar person={person} />
       </button>
       <dialog ref={dialog} className="profiles">
         <div className="line">
@@ -118,16 +73,12 @@ export function People({ people, person, setPeople, t, L }) {
               aria-pressed={p.id === person.id}
               onClick={() => (p.id === person.id ? edit(p) : select(p))}
             >
-              <Fox person={p} />
+              <Avatar person={p} />
               {p.name}
               {p.id === person.id && <Check size={16} />}
             </button>
           ))}
-          <button
-            onClick={() =>
-              edit({ id: crypto.randomUUID(), name: '', fox: 'Luma', skin: 0 })
-            }
-          >
+          <button onClick={() => edit({ id: crypto.randomUUID(), name: '' })}>
             <Plus size={18} />
             {L('New profile', 'Nouveau profil', 'ملف جديد')}
           </button>
@@ -136,11 +87,10 @@ export function People({ people, person, setPeople, t, L }) {
           key={draft.id}
           onSubmit={(e) => {
             e.preventDefault()
-            if (draft.name.trim() && draft.fox.trim())
+            if (draft.name.trim())
               select({
                 ...draft,
                 name: draft.name.trim(),
-                fox: draft.fox.trim(),
               })
           }}
         >
@@ -155,37 +105,7 @@ export function People({ people, person, setPeople, t, L }) {
               onChange={(e) => edit({ ...draft, name: e.target.value })}
             />
           </label>
-          <label>
-            {L('Fox name', 'Nom du renard', 'اسم الثعلب')}
-            <input
-              type="text"
-              required
-              pattern=".*\S.*"
-              maxLength={16}
-              value={draft.fox}
-              onChange={(e) => edit({ ...draft, fox: e.target.value })}
-            />
-          </label>
-          <div className="skins">
-            {styleNames.map((name, skin) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={draft.skin === skin}
-                onClick={() => edit({ ...draft, skin })}
-              >
-                <Fox
-                  person={{ skin }}
-                  mood={skin === draft.skin ? 2 : undefined}
-                />
-                {name}
-              </button>
-            ))}
-          </div>
-          <StyleKit {...{ draft, edit, L }} />
-          <div className="previewfox">
-            <Fox person={draft} />
-          </div>
+          <Studio {...{ draft, edit, L }} />
           <button className="primary">
             {L('Save profile', 'Enregistrer', 'حفظ الملف')}
           </button>
@@ -353,8 +273,8 @@ export function MapPanel({
                   )
                 })}
               </svg>
-              <div className="mapfox">
-                <Fox person={person} mood={mapped === 6 ? 2 : undefined} />
+              <div className="mapavatar">
+                <Avatar person={person} mood={mapped === 6 ? 2 : undefined} />
               </div>
             </>
           ) : (

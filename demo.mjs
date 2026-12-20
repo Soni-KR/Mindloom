@@ -61,23 +61,23 @@ try {
   await click('Skip')
   await click('Profiles')
   await p.getByLabel('Your name').fill('Sam')
-  await click('Calm')
-  await click('Crown')
+  await p.getByLabel('Jersey number').selectOption('10')
+  await p.getByLabel('Headwear').selectOption('2')
   await frame(
     4,
-    'Each local profile has its own fox companion, settings and practice history.',
+    'Each local profile has its own custom explorer, settings and practice history.',
   )
   await click('Save profile')
   await click('Settings')
-  await p.locator('dialog select').first().selectOption('2')
-  await p.locator('dialog select').nth(1).selectOption('1')
+  await p.locator('dialog[open] select').first().selectOption('2')
+  await p.locator('dialog[open] select').nth(1).selectOption('1')
   await p.locator('dialog[open] .primary').click()
   await frame(
     5,
     'Choose Arabic, French or English. Change text size, contrast, motion and session length.',
   )
   await p.locator('.settings').click()
-  await p.locator('dialog select').first().selectOption('0')
+  await p.locator('dialog[open] select').first().selectOption('0')
   await click('Done')
   await frame(
     4,
@@ -113,7 +113,7 @@ try {
   await click('Pause game')
   await frame(
     4,
-    'Each profile can resume its own adventures. New sectors earn XP and grow the fox.',
+    'Each profile can resume its own adventures. New sectors earn XP and level up your explorer.',
   )
   await nav(0)
   await click('Start session')
@@ -179,7 +179,12 @@ try {
     5,
     'Daily activity and milestones reward participation. XP stays separate from performance.',
   )
-  await p.locator('summary').click()
+  await p.locator('.player').scrollIntoViewIfNeeded()
+  await frame(
+    5,
+    'Every explorer has a player card with six skill estimates and a separate checkpoint view.',
+  )
+  await p.locator('summary').first().click()
   await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await frame(
     5,

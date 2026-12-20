@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
-import { FoxGrowthAdornment } from './fox/FoxGrowthAdornment'
-import { stages, growth } from './journey'
+import React, { useState, useEffect } from 'react'
+import { Studio } from './Avatar'
+import { growth } from './journey'
 import { Heart, Star, Sun, Moon, Gamepad2, Leaf } from 'lucide-react'
 export const stageNames = (L) => [
   L('Sprout', 'Pousse', 'برعم'),
@@ -8,81 +8,7 @@ export const stageNames = (L) => [
   L('Star Guide', 'Guide stellaire', 'دليل النجوم'),
   L('Constellation', 'Constellation', 'كوكبة'),
 ]
-export function Outfit({ person }) {
-  const color = person.tint || '#ad5bfa'
-  return (
-    <>
-      <FoxGrowthAdornment
-        key={person.stage + '-' + person.skin}
-        stage={stages[person.stage || 0]}
-        look={['color', 'calm', 'pixel'][person.skin]}
-      />
-      <svg
-        viewBox="0 0 100 100"
-        className="wear"
-        aria-hidden="true"
-        stroke="#442335"
-        strokeWidth="1.25"
-        strokeLinejoin="round"
-      >
-        {person.hat === 1 && (
-          <g fill={color}>
-            <path d="M38 21 35 8 44 14 50 5 56 14 65 8 62 21Z" />
-            <rect x="38" y="20" width="24" height="4" rx="2" />
-            <circle cx="50" cy="16" r="2.4" fill="#fff4bc" />
-          </g>
-        )}
-        {person.hat === 2 && (
-          <g fill={color}>
-            <path d="M50 82Q27 68 35 91L50 85Q73 99 65 77Z" />
-            <circle cx="50" cy="84" r="4" fill="#fff1ad" />
-          </g>
-        )}
-        {person.hat === 3 && (
-          <g fill="#dffaff40" stroke={color} strokeWidth="2.4">
-            <circle cx="36" cy="51" r="11" />
-            <circle cx="64" cy="51" r="11" />
-            <path d="M47 50q3-3 6 0M25 49l-6-3M75 49l6-3" fill="none" />
-          </g>
-        )}
-      </svg>
-    </>
-  )
-}
-export function StyleKit({ draft, edit, L }) {
-  return (
-    <>
-      <div className="kit">
-        {[
-          L('Natural', 'Naturel', 'طبيعي'),
-          L('Crown', 'Couronne', 'تاج'),
-          L('Bow', 'Nœud', 'ربطة'),
-          L('Glasses', 'Lunettes', 'نظارات'),
-        ].map((v, hat) => (
-          <button
-            key={hat}
-            type="button"
-            aria-pressed={(draft.hat || 0) === hat}
-            onClick={() => edit({ ...draft, hat })}
-          >
-            {v}
-          </button>
-        ))}
-      </div>
-      {draft.hat > 0 && (
-        <label>
-          {L('Accessory color', 'Couleur', 'لون الإكسسوار')}
-          <input
-            type="color"
-            value={draft.tint || '#ad5bfa'}
-            onChange={(e) => edit({ ...draft, tint: e.target.value })}
-          />
-        </label>
-      )}
-    </>
-  )
-}
-export function Friend({ person, xp, L, Fox, customize, still }) {
+export function Friend({ person, xp, L, Avatar, customize, still }) {
   const [mood, set] = useState(null)
   const [stars, catchStar] = useState(0)
   const { stage, remaining } = growth(xp)
@@ -90,7 +16,7 @@ export function Friend({ person, xp, L, Fox, customize, still }) {
   return (
     <section className="friend">
       <div className="line">
-        <h2>{person.fox}</h2>
+        <h2>{person.name}</h2>
         <button className="link" onClick={customize}>
           {L('Customize', 'Personnaliser', 'تخصيص')}
         </button>
@@ -98,10 +24,10 @@ export function Friend({ person, xp, L, Fox, customize, still }) {
       <div className="friendbody">
         <button
           className="pet"
-          aria-label={L('Pet your fox', 'Caresser', 'داعب الثعلب')}
+          aria-label={L('High five', 'Tape là', 'حيّني')}
           onClick={() => set(mood === 1 ? 8 : 1)}
         >
-          <Fox
+          <Avatar
             person={person}
             mood={mood === 8 && stars < 3 ? [3, 2, 4][stars] : mood}
             live={mood == null}
@@ -117,7 +43,7 @@ export function Friend({ person, xp, L, Fox, customize, still }) {
           </small>
           <p role="status">
             {mood === 1
-              ? L('That tickles!', 'Ça chatouille !', 'هذا يدغدغني!')
+              ? L('High five!', 'Tape là !', 'أحسنت!')
               : mood === 6
                 ? L(
                     'Let’s rest a little.',
@@ -146,7 +72,7 @@ export function Friend({ person, xp, L, Fox, customize, still }) {
       </div>
       <div className="kit">
         {[
-          [Heart, 1, L('Pet', 'Caresser', 'داعب')],
+          [Heart, 1, L('Cheer', 'Bravo', 'شجّع')],
           [Gamepad2, 8, L('Play', 'Jouer', 'العب')],
           [Moon, 6, L('Rest', 'Repos', 'راحة')],
         ].map(([Icon, v, label]) => (
@@ -207,9 +133,12 @@ export function Themes({ s, change, L }) {
     </div>
   )
 }
-export function Welcome({ person, setPeople, people, s, save, L, t, Fox }) {
+export function Welcome({ person, setPeople, people, s, save, L, t, Avatar }) {
   const step = s.tour || 0
   const [draft, edit] = useState(person)
+  useEffect(() => {
+    if (step === 1) edit(person)
+  }, [step, person.id])
   const update = (key, v) => save({ ...s, [key]: v })
   if (step === 3) return null
   return (
@@ -217,53 +146,42 @@ export function Welcome({ person, setPeople, people, s, save, L, t, Fox }) {
       {step === 0 ? (
         <div className="line">
           <b>
-            {L(
-              'Meet your fox and set up your space',
-              'Rencontrez votre renard et personnalisez votre espace',
-              'تعرّف على ثعلبك وخصّص مساحتك',
-            )}
+            {L('Create your explorer', 'Créez votre explorateur', 'صمّم شخصيتك')}
           </b>
-          <button className="link" onClick={() => update('tour', 1)}>
+          <button
+            className="link"
+            onClick={() => {
+              edit(person)
+              update('tour', 1)
+            }}
+          >
             {L('Get started', 'Découvrir', 'ابدأ')}
           </button>
         </div>
       ) : step === 1 ? (
         <>
-          <h2>1 / 2 · {L('Your companion', 'Votre compagnon', 'رفيقك')}</h2>
+          <h2>1 / 2 · {L('Your explorer', 'Votre explorateur', 'شخصيتك')}</h2>
           <div className="friendbody">
-            <Fox person={draft} mood={2} />
             <div>
-              {[
-                ['name', L('Your name', 'Votre nom', 'اسمك')],
-                ['fox', L('Fox name', 'Nom du renard', 'اسم الثعلب')],
-              ].map(([k, label]) => (
-                <label key={k}>
-                  {label}
-                  <input
-                    type="text"
-                    value={draft[k]}
-                    maxLength={16}
-                    onChange={(e) => edit({ ...draft, [k]: e.target.value })}
-                  />
-                </label>
-              ))}
+              {[['name', L('Your name', 'Votre nom', 'اسمك')]].map(
+                ([k, label]) => (
+                  <label key={k}>
+                    {label}
+                    <input
+                      type="text"
+                      value={draft[k]}
+                      maxLength={16}
+                      onChange={(e) => edit({ ...draft, [k]: e.target.value })}
+                    />
+                  </label>
+                ),
+              )}
             </div>
           </div>
-          <div className="kit">
-            {['Spark', 'Calm', 'Pixel'].map((v, skin) => (
-              <button
-                key={v}
-                aria-pressed={draft.skin === skin}
-                onClick={() => edit({ ...draft, skin })}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
-          <StyleKit {...{ draft, edit, L }} />
+          <Studio {...{ draft, edit, L }} />
           <button
             className="primary"
-            disabled={!draft.name.trim() || !draft.fox.trim()}
+            disabled={!draft.name.trim()}
             onClick={() => {
               setPeople({
                 ...people,
@@ -272,7 +190,6 @@ export function Welcome({ person, setPeople, people, s, save, L, t, Fox }) {
                     ? {
                         ...draft,
                         name: draft.name.trim(),
-                        fox: draft.fox.trim(),
                       }
                     : p,
                 ),

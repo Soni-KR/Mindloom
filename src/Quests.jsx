@@ -10,7 +10,7 @@ import {
 import { quests, questProgress } from './journey'
 import { WorldLandscape } from './adventure/WorldLandscape'
 import { expeditionSeed } from './adventure/expedition-games/types'
-import { Fox } from './explorer'
+import { Avatar } from './explorer'
 const Canvas = lazy(() =>
   import('./adventure/game-runtime/CanvasAdventureGame').then((m) => ({
     default: m.CanvasAdventureGame,
@@ -63,7 +63,7 @@ export function Quests({
         </div>
         {entry?.save?.complete && (
           <section className="finish">
-            <Fox person={person} mood={8} />
+            <Avatar person={person} mood={8} />
             <h2>
               {t(39)} · {entry.best} {L('points', 'points', 'نقطة')}
             </h2>
@@ -131,10 +131,10 @@ export function Quests({
         </div>
       </div>
       <div className="guide">
-        <Fox person={person} live still={s[29]} />
+        <Avatar person={person} live still={s[29]} />
         <div>
           <b>
-            {person.fox} · {L('Try this world', 'Mon choix', 'جرب هذا العالم')}
+            {person.name} · {L('Try this world', 'Mon choix', 'جرب هذا العالم')}
           </b>
           <p>{quests[next.d].description[s.lang]}</p>
         </div>

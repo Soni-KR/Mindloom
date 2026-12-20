@@ -1,0 +1,257 @@
+.avatar > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.face,
+.mapavatar {
+  overflow: hidden;
+}
+.host .avatar {
+  margin-bottom: 0.5rem;
+}
+.profiles {
+  width: min(740px, 96vw);
+}
+.profiles form > label {
+  gap: 1rem;
+}
+.profiles form > label input {
+  max-width: 70%;
+}
+.studio {
+  display: grid;
+  grid-template-columns: 1fr minmax(260px, 1.4fr);
+  gap: 1.2rem;
+  margin: 1rem auto;
+  max-width: 720px;
+}
+.preview {
+  background: radial-gradient(circle at 40% 30%, var(--wash), var(--bg));
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+.preview .avatar {
+  width: 85%;
+  height: auto;
+  max-width: 205px;
+}
+.swatches {
+  font-size: 0.9rem;
+}
+.swatches > div {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.swatches button {
+  padding: 4px;
+  min-width: 34px;
+  min-height: 40px;
+}
+.swatches button:after {
+  content: '';
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 1px solid #3334;
+}
+.swatches button[aria-pressed='true']:after {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+.studio .swatches input[type='color'] {
+  min-width: 30px;
+  width: 30px;
+  height: 30px;
+}
+.studio label {
+  margin: 0.25rem 0;
+}
+.cardlink {
+  background: var(--wash);
+  color: var(--purple);
+  margin: -0.3rem 0 1.4rem;
+}
+.player {
+  display: grid;
+  grid-template-columns: minmax(230px, 32%) 1fr;
+  gap: clamp(1rem, 4vw, 4rem);
+  align-items: center;
+}
+.player > svg {
+  width: 100%;
+  max-width: 300px;
+  display: block;
+  margin: auto;
+  filter: drop-shadow(0 8px 9px #47310f26);
+}
+.scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 1.75rem;
+  margin: 1rem 0;
+}
+.scores > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem 0;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.scores b {
+  color: var(--purple);
+  white-space: nowrap;
+}
+.player .line,
+.player label,
+.season .line {
+  flex-wrap: wrap;
+}
+.calendar-window {
+  overflow: auto;
+  margin-block: 0.75rem;
+  scrollbar-width: thin;
+}
+.matrix {
+  display: grid;
+  grid-template-columns: 3.5rem repeat(var(--cols), minmax(12px, 1fr));
+  gap: 3px;
+  padding: 4px;
+  width: 100%;
+  min-width: 880px;
+  align-items: center;
+}
+.matrix button,
+.legend i {
+  border: 0;
+  padding: 0;
+  border-radius: 3px;
+  min-height: 0;
+  min-width: 0;
+  aspect-ratio: 1;
+  width: 100%;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px #18132612;
+}
+.matrix small {
+  white-space: nowrap;
+  font-size: 0.75rem;
+}
+.matrix button[aria-pressed='true'],
+.matrix button:hover {
+  outline: 2px solid var(--purple);
+  outline-offset: 1px;
+}
+.matrix button:disabled {
+  opacity: 0.22;
+  cursor: default;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.legend i {
+  display: inline-block;
+  width: 13px;
+  margin-inline-end: 0.3rem;
+  vertical-align: middle;
+}
+.season [data-tier='0'] {
+  --tile: #e9eaf1;
+}
+.season [data-tier='1'] {
+  --tile: #9be4bd;
+}
+.season [data-tier='2'] {
+  --tile: #45bd84;
+}
+.season [data-tier='3'] {
+  --tile: #188058;
+}
+.season [data-tier='4'] {
+  --tile: #08533b;
+}
+[data-theme='1']:not(.contrast) [data-tier='0'] {
+  --tile: #364564;
+}
+.contrast .season [data-tier] {
+  border: 1px solid #111;
+}
+.dayline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  gap: 0.4rem;
+  padding: 0.7rem 0.25rem;
+  margin: 1rem 0;
+  border-radius: 14px;
+  background: var(--bg);
+}
+.dayline button {
+  padding: 0.5rem;
+}
+.season p {
+  margin: 0;
+}
+.dayline small {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 780px) {
+  .player {
+    grid-template-columns: 1fr;
+  }
+  .player > svg {
+    max-width: 245px;
+  }
+  .studio {
+    grid-template-columns: 1fr;
+  }
+  .preview {
+    flex-direction: row;
+    padding: 0.65rem;
+    position: sticky;
+    z-index: 1;
+    top: 0;
+  }
+  .preview .avatar {
+    width: 100px;
+  }
+  .swatches > div {
+    gap: 0.1rem;
+  }
+  .swatches button {
+    min-width: 30px;
+    padding: 3px;
+  }
+  .swatches button:after {
+    width: 23px;
+    height: 23px;
+  }
+  .matrix {
+    min-width: 1200px;
+  }
+  .scores {
+    grid-template-columns: 1fr;
+  }
+  .season select,
+  .player select {
+    max-width: 100%;
+  }
+  .avatar svg {
+    max-width: 100%;
+  }
+}

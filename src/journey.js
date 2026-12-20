@@ -1,3 +1,4 @@
+import { dateKey } from './season.js'
 export const quests = [
   [
     'memory',
@@ -67,7 +68,19 @@ export function growth(xp) {
   const stage = thresholds.filter((x) => xp >= x).length - 1
   return { stage, remaining: thresholds[stage + 1] - xp || 0 }
 }
-export function questProgress(old, save, audience) {
+export function questProgress(old, save, audience, now = Date.now()) {
+  const daily = { ...old?.daily }
+  const previous = old?.save?.data
+  const elapsed = save.data.elapsed || 0
+  const delta =
+    elapsed -
+    (previous?.level === save.data.level && previous.elapsed <= elapsed
+      ? previous.elapsed
+      : 0)
+  if (delta > 0) {
+    const key = dateKey(now)
+    daily[key] = (daily[key] || 0) + delta
+  }
   const { level, score, phase } = save.data
   const cleared = Math.max(
     old?.cleared || 0,
@@ -75,6 +88,7 @@ export function questProgress(old, save, audience) {
   )
   return {
     save,
+    daily,
     cleared,
     best: Math.max(score, old?.best || 0),
     audience,

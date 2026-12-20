@@ -12,13 +12,15 @@ Mindloom helps people with limited time, connectivity or access to paid tools pr
 
 ## Profiles and progress
 
-Select the fox in the header to create or switch local profiles. Give your companion a name and choose Spark, Calm or Pixel artwork. The first profile retains any previous Mindloom practice. Profiles are separate local records, accessible to everyone sharing this browser. Each submitted training round earns 10 participation XP and every 100 XP advances a level. A streak can continue through today if you practiced yesterday. These rewards do not affect the Bayesian model.
+Select your portrait in the header to create or switch local profiles. The [explorer editor](studio.png) saves a name, skin tone, hairstyle, hair color, glasses, headwear, jersey color and number per person. The first profile retains any previous Mindloom practice. Profiles are separate local records, accessible to everyone sharing this browser. Each submitted training round earns 10 participation XP and every 100 XP advances a level. A streak can continue through today if you practiced yesterday. These rewards do not affect the Bayesian model.
 
-Select a colored region on the dashboard to open that domain. Switch to Radar for a six-axis view with optional uncertainty bars. A closed polygon appears only after all six domains have evidence. Progress includes a selectable four-week calendar, milestones, per-domain drill-down, session history and JSON export.
+Select a colored region on the dashboard to open that domain. Switch to Radar for a six-axis view with optional uncertainty bars. A closed polygon appears only after all six domains have evidence. The [player card](player-card.png) shows a participation level and six task estimates. Change the card view to a finished checkpoint for fixed-level accuracy. Download either view as SVG. No overall cognitive rating is calculated.
+
+Progress has a rolling 365-day activity grid and calendar-year views. Select a square or use arrow keys to inspect a day. Each training answer, completed checkpoint and distinct game and mode played that day contributes once. The four-week calendar, streak and weekly rhythm cover training answers only. Historical training and checkpoint dates are preserved. Older quest saves have no timestamps, so daily play tracking begins with this version. The history export covers training trials.
 
 ## Play and personalize
 
-Choose **Get started** on Home, or reopen **Guided setup** in Settings. Personalize a fox with a name, skin and accessory color. Pet it, let it rest or catch three stars together. Growth follows participation at levels 1, 5, 10 and 15. The Focus, Arcade and Spark interfaces are independent of the fox skin.
+Choose **Get started** on Home, or reopen **Guided setup** in Settings. Cheer on your explorer, take a break or catch three stars together. Jersey stars and card colors change at levels 1, 5, 10 and 15. The Focus, Arcade and Spark interfaces are independent of the explorer design.
 
 [Quest library](quests.png) · [Lighthouse Isles in play](isles.png)
 
@@ -77,11 +79,12 @@ Adaptive selection spent the most trials in the challenge band. The heuristic ha
 
 ## Prior work and event contributions
 
-Mindloom builds on AI4Brain's cognitive practice concept, six-domain framing and earlier Brain Twin ideas. The first commit isolates four pre-existing TypeScript helpers from AI4Brain's src/games folders in [src/legacy](src/legacy). They supply the sequence bank and comparison, target positions, rule/card data and number puzzles. The restored dashboard also uses AI4Brain’s original BrainMap region paths, territory colors, cognitive-radar geometry, and fox sprite sheets and atlas helper. The included page-mascot MIT notice is in public/mascots. The dashboard and calendar adapt the earlier Focus and adventure design patterns to Mindloom’s measured trials.
+Mindloom builds on AI4Brain's cognitive practice concept, six-domain framing and earlier Brain Twin ideas. The first commit isolates four pre-existing TypeScript helpers from AI4Brain's src/games folders in [src/legacy](src/legacy). They supply the sequence bank and comparison, target positions, rule/card data and number puzzles. The restored dashboard also uses AI4Brain’s original BrainMap region paths, territory colors and cognitive-radar geometry. The personalized human portrait and six-stat card build on the ExplorerAvatar, ExplorerCard and V2 dashboard concepts. Earlier iterations used AI4Brain fox sprites, now retired. The dashboard and calendar adapt the earlier Focus and adventure design patterns to Mindloom’s measured trials.
 
-The original AI4Brain project also supplied the six Canvas games, simulation engine, scene tests, terrain atlas, world landscapes, interruption and motion helpers, expedition mechanics, fox growth artwork and pixel renderer. The Orbit Interceptor browser test adapts its keyboard playthrough helper. These pre-event assets and mechanics are reused. New integration work connects worlds to the recommender and controlled practice, separates saves by profile and mode, tracks unique sector rewards, and implements the Mindloom companion editor, interactions, themes, setup and fixed-level checkpoints.
+The original AI4Brain project also supplied the six Canvas games, simulation engine, scene tests, terrain atlas, world landscapes, interruption and motion helpers and expedition mechanics. The Orbit Interceptor browser test adapts its keyboard playthrough helper. These pre-event assets and mechanics are reused. New integration work connects worlds to the recommender and controlled practice, separates saves by profile and mode, tracks unique sector rewards, and implements the Mindloom companion editor, interactions, themes, setup and fixed-level checkpoints.
 
 For ForgeHacks we built a separate application, including the new interface and landscape illustration, multilingual and accessible controls, exercise runner and variants, quick matching and route puzzles, trial storage, Bayesian estimator, information-gain ranking, evidence-based coach, local intent integration, analytics, simulation, tests and demo. OpenAI Codex assisted with implementation, testing and documentation. The original project's database, credentials, Git history and application shell are excluded.
+
 
 
 
