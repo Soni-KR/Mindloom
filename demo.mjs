@@ -90,11 +90,17 @@ try {
     'Six playable worlds pair real-time games with separate adaptive practice.',
   )
   await p.locator('.world').first().click()
+  await p.locator('.fit summary').click()
+  await frame(
+    5,
+    'The Brain Twin adjusts each new sector. Here, Guided gives more time to remember the chart.',
+  )
+  await p.locator('.fit summary').click()
   await click('Play expedition')
   await p.locator('canvas[data-phase]').focus()
   await frame(
     2,
-    'Steer the boat, load cargo, and remember which island needs each delivery.',
+    'Your explorer pilots the boat. Load cargo and remember each island’s delivery.',
   )
   await p.keyboard.down('ArrowDown')
   for (let i = 0; i < 16; i++) {

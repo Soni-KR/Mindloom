@@ -47,6 +47,10 @@ import {
   type GameState,
   type Vec2,
 } from './types'
+import { manual, translate } from './language'
+import { Portrait } from '../../Avatar'
+import { usePlayerArt, type Explorer } from './usePlayerArt'
+import type { Tier } from './challenge'
 import './game-runtime.css'
 
 function readHud(
@@ -74,14 +78,26 @@ function readHud(
 }
 
 export function CanvasAdventureGame(
-  props: ExpeditionGameProps & { domain: CognitiveDomain; reducedMotion?: boolean },
+  props: ExpeditionGameProps & {
+    domain: CognitiveDomain
+    reducedMotion?: boolean
+    lang: number
+    person: Explorer
+    tier: Tier
+    practice: () => void
+    practiceLabel: string
+    tierName: string
+  },
 ) {
+  const tr = (key: string) => translate(props.lang, key)
+  const instructions = manual(props.lang, props.domain)
+  const { art, source } = usePlayerArt(props.person)
   const scene = ADVENTURE_SCENES[props.domain],
     levels = props.audience === 'junior' ? 2 : 3
   const [world] = useState(() => ({
     current:
       restoreGame(scene, props.saved?.data, props.audience, props.seed) ??
-      enterSector(scene, props.seed, props.audience, 0),
+      enterSector(scene, props.seed, props.audience, 0, 0, props.tier),
   }))
   const [started, setStarted] = useState(
     () =>
@@ -106,8 +122,7 @@ export function CanvasAdventureGame(
   const saveTime = useRef(0),
     savedRevision = useRef(-1)
   const systemReduced = useSystemReducedMotion(),
-    reduced =
-      props.reducedMotion || systemReduced
+    reduced = props.reducedMotion || systemReduced
   useEffect(() => {
     onSave.current = props.onSave
   }, [props.onSave])
@@ -351,6 +366,7 @@ export function CanvasAdventureGame(
         reduced,
         shake,
         showMap,
+        art.current,
       )
       shake *= 0.86
       if (now - lastHud > 100) {
@@ -422,6 +438,7 @@ export function CanvasAdventureGame(
       props.audience,
       world.current.level + 1,
       score,
+      props.tier,
     )
     clearInput()
     view.current = undefined
@@ -530,22 +547,38 @@ export function CanvasAdventureGame(
       data-camera={scene.camera ?? 'follow'}
       style={{ '--cg-accent': scene.accent } as React.CSSProperties}
     >
+      <svg
+        ref={source}
+        width="300"
+        height="339"
+        viewBox="0 -1 100 113"
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          visibility: 'hidden',
+          pointerEvents: 'none',
+        }}
+      >
+        <Portrait person={props.person} />
+      </svg>
       <header className="cg-topbar">
         <div>
-          <span className="cg-brand-mark">◈</span>
+          <svg width="36" height="41" viewBox="0 -1 100 113" aria-hidden="true">
+            <Portrait person={props.person} />
+          </svg>
           <strong>{scene.title}</strong>
           <span className="cg-sector">
-            SECTOR {hud.level + 1} / {levels}
+            {tr('SECTOR')} {hud.level + 1} / {levels}
           </span>
         </div>
-        <nav aria-label="Game settings">
+        <nav aria-label={tr('Game settings')}>
           {scene.camera !== 'fixed' && (
             <button
               onClick={() => {
                 setShowMap(!showMap)
                 focus()
               }}
-              aria-label="Toggle world map"
+              aria-label={tr('Toggle world map')}
               aria-pressed={showMap}
             >
               <Map size={18} />
@@ -553,7 +586,7 @@ export function CanvasAdventureGame(
           )}
           <button
             onClick={toggleAudio}
-            aria-label={sound ? 'Mute game audio' : 'Enable game audio'}
+            aria-label={sound ? tr('Mute game audio') : tr('Enable game audio')}
             aria-pressed={sound}
           >
             {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
@@ -563,17 +596,17 @@ export function CanvasAdventureGame(
               pause()
               setHelp(true)
             }}
-            aria-label="How to play"
+            aria-label={tr('How to play')}
           >
             <HelpCircle size={18} />
           </button>
           <button
             onClick={toggleFullscreen}
-            aria-label={full ? 'Exit fullscreen' : 'Enter fullscreen'}
+            aria-label={full ? tr('Exit fullscreen') : tr('Enter fullscreen')}
           >
             <Expand size={18} />
           </button>
-          <button onClick={pause} aria-label="Pause game">
+          <button onClick={pause} aria-label={tr('Pause game')}>
             <Pause size={18} />
           </button>
         </nav>
@@ -581,14 +614,14 @@ export function CanvasAdventureGame(
       {started && (
         <div className="cg-statusbar">
           <div className="cg-objective">
-            <span>MISSION OBJECTIVE</span>
+            <span>{tr('MISSION OBJECTIVE')}</span>
             <strong>{hud.objective}</strong>
           </div>
           <div
             className="cg-health"
             aria-label={`Integrity ${Math.max(0, hud.health)} of ${hud.maxHealth}`}
           >
-            <span>INTEGRITY</span>
+            <span>{tr('INTEGRITY')}</span>
             <div>
               {Array.from({ length: hud.maxHealth }, (_, i) => (
                 <i key={i} data-filled={i < hud.health} />
@@ -604,6 +637,7 @@ export function CanvasAdventureGame(
           role="application"
           aria-label={`${scene.title} game world. ${scene.controls}`}
           onPointerDown={pointer}
+          data-tier={world.current.tier ?? 'steady'}
           data-phase={!started ? 'title' : hud.phase}
           data-level={hud.level}
           data-player-x={Math.round(hud.x)}
@@ -616,49 +650,61 @@ export function CanvasAdventureGame(
         </canvas>
         {isOverlay && (
           <div className="cg-overlay">
-            <div className="cg-menu">
+            <div className="cg-menu" dir={props.lang === 2 ? 'rtl' : 'ltr'}>
               <span className="cg-kicker">
                 {help
-                  ? 'FIELD MANUAL'
+                  ? tr('FIELD MANUAL')
                   : !started
-                    ? 'AI4BRAIN · COGNITIVE ADVENTURES'
+                    ? 'MINDLOOM · ' + props.tierName
                     : hud.phase === 'won'
-                      ? 'SECTOR SECURED'
+                      ? tr('SECTOR SECURED')
                       : hud.phase === 'failed'
-                        ? 'RECOVERY REQUIRED'
+                        ? tr('RECOVERY REQUIRED')
                         : hud.phase === 'complete'
-                          ? 'EXPEDITION COMPLETE'
-                          : 'GAME PAUSED'}
+                          ? tr('EXPEDITION COMPLETE')
+                          : tr('GAME PAUSED')}
               </span>
               <h2>
                 {help
-                  ? 'Your controls'
+                  ? tr('Your controls')
                   : !started
                     ? scene.title
                     : hud.phase === 'won'
-                      ? 'A way forward.'
+                      ? tr('A way forward.')
                       : hud.phase === 'failed'
-                        ? 'Regroup. Replan.'
+                        ? tr('Regroup. Replan.')
                         : hud.phase === 'complete'
-                          ? 'World restored.'
-                          : 'Take a breath.'}
+                          ? tr('World restored.')
+                          : tr('Take a breath.')}
               </h2>
               <p>
                 {help
-                  ? scene.controls
+                  ? props.lang === 1
+                    ? 'Flèches ou WASD · E / Q · Échap pour la pause'
+                    : props.lang === 2
+                      ? 'الأسهم أو WASD · E وQ · Esc للإيقاف'
+                      : scene.controls
                   : !started
-                    ? scene.subtitle
+                    ? instructions
+                      ? 'WASD · E · Q · Esc'
+                      : scene.subtitle
                     : hud.phase === 'won'
                       ? hud.message
                       : hud.phase === 'failed'
                         ? hud.message
                         : hud.phase === 'complete'
-                          ? `All ${levels} sectors cleared. Your expedition is saved. Continue to the controlled tasks below when you are ready.`
-                          : 'Your position and objectives are saved. Resume when you are ready.'}
+                          ? props.lang === 1
+                            ? 'Tous les secteurs sont terminés. Votre progression est enregistrée.'
+                            : props.lang === 2
+                              ? 'اكتملت جميع المراحل وحُفظ تقدمك.'
+                              : `All ${levels} sectors cleared. Your expedition is saved. Choose the matching practice exercise when you are ready.`
+                          : tr(
+                              'Your position and objectives are saved. Resume when you are ready.',
+                            )}
               </p>
               {(!started || help) && (
                 <ul>
-                  {scene.brief.map((line) => (
+                  {(instructions ? [instructions] : scene.brief).map((line) => (
                     <li key={line}>{line}</li>
                   ))}
                 </ul>
@@ -672,48 +718,61 @@ export function CanvasAdventureGame(
                       focus()
                     }}
                   >
-                    <X size={17} /> Close manual
+                    <X size={17} /> {tr('Close manual')}
                   </button>
                 ) : !started ? (
                   <button className="cg-primary" onClick={begin}>
-                    <Play size={18} /> Play expedition
+                    <Play size={18} /> {tr('Play expedition')}
                   </button>
                 ) : hud.phase === 'paused' ? (
                   <button className="cg-primary" onClick={begin}>
-                    <Play size={18} /> Resume game
+                    <Play size={18} /> {tr('Resume game')}
                   </button>
                 ) : hud.phase === 'won' ? (
                   <button className="cg-primary" onClick={next}>
                     {hud.level + 1 === levels
-                      ? 'Complete expedition'
-                      : 'Enter next sector'}{' '}
+                      ? tr('Complete expedition')
+                      : tr('Enter next sector')}{' '}
                     <Play size={17} />
                   </button>
                 ) : hud.phase === 'failed' ? (
                   <button className="cg-primary" onClick={retry}>
-                    <RotateCcw size={17} /> Retry sector
+                    <RotateCcw size={17} /> {tr('Retry sector')}
                   </button>
                 ) : (
                   <span className="cg-victory-badge">
-                    {hud.score.toLocaleString()} adventure points
+                    {hud.score.toLocaleString()} {tr('adventure points')}
                   </span>
+                )}
+                {hud.phase === 'won' && hud.level + 1 < levels && !help && (
+                  <button
+                    className="cg-secondary"
+                    onClick={async () => {
+                      save()
+                      if (document.fullscreenElement)
+                        await document.exitFullscreen().catch(() => undefined)
+                      props.practice()
+                    }}
+                  >
+                    {props.practiceLabel}
+                  </button>
                 )}
                 {started && hud.phase === 'paused' && !help && (
                   <button className="cg-secondary" onClick={retry}>
-                    <RotateCcw size={16} /> Restart sector
+                    <RotateCcw size={16} /> {tr('Restart sector')}
                   </button>
                 )}
               </div>
               {!started && (
                 <div className="cg-start-controls">
                   <span>
-                    <kbd>W A S D</kbd> Move
+                    <kbd>W A S D</kbd> {tr('Move')}
                   </span>
                   <span>
-                    <kbd>E</kbd> Interact
+                    <kbd>E</kbd> {tr('Interact')}
                   </span>
                   <span>
-                    <kbd>Q</kbd> Secondary
+                    <kbd>Q</kbd> {tr('Secondary')}
                   </span>
                 </div>
               )}
@@ -730,20 +789,20 @@ export function CanvasAdventureGame(
         </aside>
       )}
       {started && (
-        <div className="cg-world-message" role="status">
+        <div className="cg-world-message" role="status" lang="en">
           {hud.message}
         </div>
       )}
       <div className="cg-bottom-hud">
         <div className="cg-stats">
           {hud.stats.map((stat) => (
-            <div key={stat.label}>
-              <small>{stat.label}</small>
+            <div key={tr(stat.label)}>
+              <small>{tr(stat.label)}</small>
               <strong>{stat.value}</strong>
             </div>
           ))}
           <div>
-            <small>SCORE</small>
+            <small>{tr('SCORE')}</small>
             <strong>{hud.score.toLocaleString()}</strong>
           </div>
         </div>
@@ -755,8 +814,8 @@ export function CanvasAdventureGame(
               </>
             ) : (
               <>
-                <kbd>WASD</kbd> Move · <kbd>E</kbd> Interact · <kbd>Q</kbd>{' '}
-                Secondary
+                <kbd>WASD</kbd> {tr('Move')} · <kbd>E</kbd> {tr('Interact')} ·{' '}
+                <kbd>Q</kbd> {tr('Secondary')}
               </>
             )}
           </span>
@@ -771,7 +830,7 @@ export function CanvasAdventureGame(
                   onClick={() => command(action.id)}
                 >
                   {action.key && <kbd>{action.key}</kbd>}
-                  {action.label}
+                  {tr(action.label)}
                 </button>
               ))}
           </div>
@@ -779,31 +838,31 @@ export function CanvasAdventureGame(
       </div>
       <div
         className="cg-touch-controls"
-        aria-label="Touch game controls"
+        aria-label={tr('Touch game controls')}
         data-disabled={isOverlay}
       >
         <div className="cg-dpad">
-          {padButton('Move up', 0, -1, ArrowUp)}
-          {padButton('Move left', -1, 0, ArrowLeft)}
-          {padButton('Move down', 0, 1, ArrowDown)}
-          {padButton('Move right', 1, 0, ArrowRight)}
+          {padButton(tr('Move up'), 0, -1, ArrowUp)}
+          {padButton(tr('Move left'), -1, 0, ArrowLeft)}
+          {padButton(tr('Move down'), 0, 1, ArrowDown)}
+          {padButton(tr('Move right'), 1, 0, ArrowRight)}
         </div>
         <button
           className="cg-touch-action"
           disabled={isOverlay}
           onClick={() => command('interact')}
         >
-          E<span>Interact</span>
+          E<span>{tr('Interact')}</span>
         </button>
         <button disabled={isOverlay} onClick={() => command('secondary')}>
-          Q<span>Secondary</span>
+          Q<span>{tr('Secondary')}</span>
         </button>
       </div>
       <p className="cg-caption">
-        Adventure progress is saved on this device. Separate controlled tasks
-        provide Brain Twin evidence.
+        {tr(
+          'Adventure progress is saved on this device. Separate controlled tasks provide Brain Twin evidence.',
+        )}
       </p>
     </section>
   )
 }
-

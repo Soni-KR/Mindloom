@@ -89,6 +89,7 @@ export function questProgress(old, save, audience, now = Date.now()) {
   return {
     save,
     daily,
+    lastPlayed: delta > 0 ? now : old?.lastPlayed || 0,
     cleared,
     best: Math.max(score, old?.best || 0),
     audience,

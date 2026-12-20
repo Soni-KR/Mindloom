@@ -51,6 +51,7 @@ export interface GamePlayer extends Vec2 {
   kind: 'explorer' | 'boat' | 'rover' | 'hovercraft' | 'ship'
 }
 export interface GameState {
+  tier?: import('./challenge').Tier
   runtime: 'canvas-v1'
   complete: boolean
   domain: CognitiveDomain
@@ -188,4 +189,3 @@ export function effect(
 ): GameEffect {
   return { x: entity.x, y: entity.y, type, text, color }
 }
-

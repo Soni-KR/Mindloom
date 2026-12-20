@@ -1,3 +1,4 @@
+import { settings } from '../challenge'
 import {
   createForestBoard,
   forestGateOpen,
@@ -223,6 +224,7 @@ export const forestScene: AdventureScene = {
       0,
       state.energy -
         (amount / TERRAIN_TILE) *
+          settings(state).cost *
           10 *
           (cell !== null && data.board.rough.includes(cell) ? 2 : 1),
     )
@@ -306,7 +308,7 @@ export const forestScene: AdventureScene = {
     const next = state.entities.find(
       (item) => item.id === `rune-${data.collected}`,
     )
-    if (next && next.active !== false) {
+    if (state.tier !== 'stretch' && next && next.active !== false) {
       ctx.save()
       ctx.strokeStyle = '#a7efb799'
       ctx.lineWidth = 3
@@ -662,6 +664,7 @@ export const rescueScene: AdventureScene = {
         0,
         state.energy -
           (amount / TERRAIN_TILE) *
+            (state.tier === 'steady' ? 0.9 : settings(state).cost) *
             10 *
             (cell !== null && data.board.rough.includes(cell) ? 2 : 1),
       )

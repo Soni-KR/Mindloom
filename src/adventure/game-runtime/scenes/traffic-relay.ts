@@ -1,3 +1,4 @@
+import { settings } from '../challenge'
 import type { Audience } from '../../audience-policy'
 import {
   CITY_SYMBOLS,
@@ -218,7 +219,7 @@ function updateTraffic(
   }
   // The clock advances only while this scene is playing. A resumed save never
   // resolves traffic from wall time spent away from the page.
-  const pace = data.comfortable ? 0.7 : 1
+  const pace = data.comfortable ? 0.7 : settings(state).pace
   data.nextSpawn -= dt * pace
   if (data.nextSpawn <= 0 && data.spawned < data.total)
     spawnTraffic(state, seed)
@@ -670,7 +671,7 @@ function updateRelay(
         : 'Courier speed restored.',
     )
   }
-  const pace = data.comfortable ? 0.68 : 1
+  const pace = data.comfortable ? 0.68 : settings(state).pace
   data.distance += dt * pace * (95 + state.level * 15)
   data.invulnerable = Math.max(0, data.invulnerable - dt)
   state.player.x = clamp(state.player.x, 105, 190)

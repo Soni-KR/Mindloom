@@ -43,6 +43,8 @@ try {
     await click('Play expedition')
     const canvas = p.locator('canvas[data-phase]')
     await expect(canvas).toHaveAttribute('data-phase', 'playing')
+    await expect(canvas).toHaveAttribute('data-tier', 'guided')
+    await expect(p.locator('.cg-topbar svg text')).toHaveText('12')
     await canvas.focus()
     const y = Number(await canvas.getAttribute('data-player-y'))
     await p.keyboard.down('ArrowDown')
@@ -52,12 +54,25 @@ try {
       assert.notEqual(Number(await canvas.getAttribute('data-player-y')), y)
       await shot('isles')
     }
+    if (q.d === 2) await shot('canopy')
     await click('Settings')
     await expect(canvas).toHaveAttribute('data-phase', 'paused')
     await click('Done')
     await p.reload()
     await click('Resume game')
     await click('Pause game')
+    if (q.d === 2) {
+      const pixels = () => canvas.evaluate((c) => c.toDataURL())
+      await p.waitForTimeout(350)
+      const before = await pixels()
+      await click('Profiles')
+      await p.getByLabel('Headwear').selectOption('2')
+      await p.getByLabel('Jersey 3', { exact: true }).click()
+      await click('Save profile')
+      await p.waitForTimeout(350)
+      assert.notEqual(before, await pixels())
+      await expect(canvas).toHaveAttribute('data-phase', 'paused')
+    }
     for (const width of [320, 390, 1320]) {
       await p.setViewportSize({ width, height: 930 })
       const overflow = await p.evaluate(
@@ -120,7 +135,45 @@ try {
   await p.locator('a[href="#progress"]').click()
   await expect(p.locator('.dayline')).toContainText('Checkpoints 1')
   await expect(p.locator('.dayline')).toContainText('Quests 6')
-  console.log('Separate modes, profiles and checkpoint passed')
+  await p.locator('.logbook a[href="#quests/memory"]').click()
+  await expect(p.locator('canvas[data-phase]')).toHaveAttribute(
+    'data-phase',
+    'paused',
+  )
+  await p.locator('.questgame > button.link').click()
+  for (let i = 0; i < 3; i++) {
+    const digits = (await p.locator('.prompt').innerText()).trim().split(/\s+/)
+    await click('Ready')
+    for (const digit of digits) await click(digit, p.locator('.digits'))
+    await click(i === 2 ? 'Finish' : 'Next')
+  }
+  await click('Back to quest')
+  await expect(p.locator('canvas[data-phase]')).toHaveAttribute(
+    'data-tier',
+    'guided',
+  )
+  await p.locator('.fit summary').click()
+  await expect(p.locator('.fit')).toContainText('New sectors · Steady')
+  console.log('Separate profiles, journal, checkpoint and adaptation passed')
+  await click('Resume game')
+  await click('Profiles')
+  await expect(p.locator('canvas[data-phase]')).toHaveAttribute(
+    'data-phase',
+    'paused',
+  )
+  await p.keyboard.press('Escape')
+  for (const [lang, resume, pause] of [
+    ['1', 'Reprendre', 'Mettre en pause'],
+    ['2', 'استئناف اللعب', 'إيقاف مؤقت'],
+  ]) {
+    await p.locator('.settings').click()
+    await p.locator('dialog[open] select').first().selectOption(lang)
+    await p.locator('dialog[open] .primary').click()
+    await click(resume)
+    await click(pause)
+    await expect(p.locator('.cg-primary')).toContainText(resume)
+  }
+  console.log('Profile pause and French and Arabic controls passed')
   const end = await b.newPage()
   await end.goto(url + '#quests/attention-control')
   await completeJuniorObservatory(end)

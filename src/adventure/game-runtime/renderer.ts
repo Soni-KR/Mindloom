@@ -111,16 +111,48 @@ function explorer(
   round(ctx, -4, 1, 8, 6, 2, '#f9d36b')
 }
 
+import type { PlayerArt } from './usePlayerArt'
+function drawPilot(
+  ctx: CanvasRenderingContext2D,
+  art: PlayerArt,
+  walking: boolean,
+  moving: boolean,
+  time: number,
+) {
+  const stride = moving ? Math.sin(time * 14) : 0
+  if (walking) {
+    ellipse(ctx, 0, 20, 18, 6, '#03142270')
+    for (const side of [-1, 1]) {
+      const step = side * stride
+      round(ctx, side * 6 - 4, 8, 8, 14 + step * 4, 3, '#20243e')
+      round(ctx, side * 6 - 5, 18 + step * 4, 10, 6, 3, '#edf4ff')
+      ellipse(ctx, side * 17, 5 - step * 4, 4, 5, art.tone)
+    }
+    ctx.translate(0, -Math.abs(stride) * 2)
+    ctx.rotate(stride * 0.05)
+  } else {
+    ellipse(ctx, 0, 0, 15, 10, '#101c38')
+    ellipse(ctx, 0, 0, 13, 8, art.shirt)
+    ctx.translate(0, moving ? Math.sin(time * 5) * 1.2 : 0)
+  }
+  const width = walking ? 47 : 37
+  ctx.shadowColor = '#0009'
+  ctx.shadowBlur = 3
+  ctx.drawImage(art.image, -width / 2, walking ? -38 : -34, width, width * 1.13)
+}
 function craft(
   ctx: CanvasRenderingContext2D,
   player: GamePlayer,
   time: number,
+  art?: PlayerArt | null,
 ) {
   const moving = Math.hypot(player.vx, player.vy) > 12
   if (player.kind === 'explorer') {
-    explorer(ctx, time, moving)
+    if (art) drawPilot(ctx, art, true, moving, time)
+    else explorer(ctx, time, moving)
     return
   }
+  ctx.save()
   ctx.rotate(player.facing)
   if (player.kind === 'boat') {
     if (moving) {
@@ -180,7 +212,7 @@ function craft(
         [10, -22],
         [-7, -16],
       ],
-      '#e66c6c',
+      art?.shirt ?? '#e66c6c',
     )
   } else if (player.kind === 'rover') {
     ellipse(ctx, 0, 7, 38, 26, '#2f111a55')
@@ -188,7 +220,7 @@ function craft(
       round(ctx, x - 7, -29, 14, 13, 4, '#172536')
       round(ctx, x - 7, 16, 14, 13, 4, '#172536')
     }
-    round(ctx, -33, -20, 66, 40, 10, '#63778c')
+    round(ctx, -33, -20, 66, 40, 10, art?.shirt ?? '#63778c')
     round(ctx, -29, -18, 58, 32, 8, '#e7e2ca')
     round(ctx, 3, -13, 19, 26, 5, '#3a9daf')
     round(ctx, 6, -10, 11, 20, 3, '#9dedee')
@@ -205,7 +237,8 @@ function craft(
     ctx.stroke()
     ellipse(ctx, -26, -35, 4, 4, '#81f8e3')
   } else {
-    const cyan = player.kind === 'hovercraft' ? '#72e8de' : '#8fa9ff'
+    const cyan =
+      art?.shirt ?? (player.kind === 'hovercraft' ? '#72e8de' : '#8fa9ff')
     if (moving) {
       glow(ctx, -35, 0, 25, '#65e6ff77')
       polygon(
@@ -263,6 +296,15 @@ function craft(
       ],
       '#6387ac',
     )
+  }
+  ctx.restore()
+  if (art) {
+    const seat = player.kind === 'boat' ? -7 : player.kind === 'rover' ? 9 : 0
+    ctx.translate(
+      Math.cos(player.facing) * seat,
+      Math.sin(player.facing) * seat,
+    )
+    drawPilot(ctx, art, false, moving, time)
   }
 }
 
@@ -754,6 +796,7 @@ export function renderGame(
   reduced: boolean,
   shake = 0,
   showMap = false,
+  art?: PlayerArt | null,
 ) {
   const { width, height, zoom } = view,
     time = reduced ? 0 : state.elapsed
@@ -814,7 +857,7 @@ export function renderGame(
     if (!playerDrawn && entity.y > state.player.y) {
       ctx.save()
       ctx.translate(state.player.x, state.player.y)
-      craft(ctx, state.player, time)
+      craft(ctx, state.player, time, art)
       ctx.restore()
       playerDrawn = true
     }
@@ -823,7 +866,7 @@ export function renderGame(
   if (!playerDrawn) {
     ctx.save()
     ctx.translate(state.player.x, state.player.y)
-    craft(ctx, state.player, time)
+    craft(ctx, state.player, time, art)
     ctx.restore()
   }
   for (const entity of visible) {
@@ -833,7 +876,12 @@ export function renderGame(
       (distance(entity, state.player) > 190 && !entity.data?.alwaysLabel)
     )
       continue
-    const y = entity.y - entity.h * 0.5 - 20
+    let y = entity.y - entity.h * 0.5 - 20
+    if (
+      Math.abs(entity.x - state.player.x) < 76 &&
+      Math.abs(y - state.player.y + 12) < 42
+    )
+      y = state.player.y - 52
     ctx.font = '600 12px Inter, sans-serif'
     const text = entity.label.slice(0, 46),
       w = ctx.measureText(text).width + 20

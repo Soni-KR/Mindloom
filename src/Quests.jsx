@@ -11,6 +11,8 @@ import { quests, questProgress } from './journey'
 import { WorldLandscape } from './adventure/WorldLandscape'
 import { expeditionSeed } from './adventure/expedition-games/types'
 import { Avatar } from './explorer'
+import { challenge } from './adventure/game-runtime/challenge'
+import { QuestFit, tierName, levelFor } from './QuestFit'
 const Canvas = lazy(() =>
   import('./adventure/game-runtime/CanvasAdventureGame').then((m) => ({
     default: m.CanvasAdventureGame,
@@ -27,6 +29,7 @@ export function Quests({
   start,
   journal,
   saveQuest,
+  twin,
   slug,
 }) {
   const [retry, reset] = useState(0)
@@ -61,6 +64,7 @@ export function Quests({
             {t(5 + chosen.d)} · {audience === 'junior' ? 'Junior' : 'Standard'}
           </b>
         </div>
+        <QuestFit entry={entry} estimate={twin[chosen.d]} {...{ t, L }} />
         {entry?.save?.complete && (
           <section className="finish">
             <Avatar person={person} mood={8} />
@@ -83,10 +87,16 @@ export function Quests({
             </button>
           </section>
         )}
-        <div dir="ltr" lang="en">
+        <div dir="ltr" lang={['en', 'fr', 'ar'][s.lang]}>
           <Suspense fallback={<p>…</p>}>
             <Canvas
               key={slot + retry}
+              person={person}
+              lang={s.lang}
+              tier={challenge(twin[chosen.d])}
+              tierName={tierName(levelFor(entry, twin[chosen.d]), L)}
+              practice={practice}
+              practiceLabel={t(2) + ' · ' + t(11 + chosen.d)}
               domain={chosen.domain}
               audience={audience}
               seed={expeditionSeed(person.id + slot)}
@@ -145,9 +155,9 @@ export function Quests({
       </div>
       <p>
         {L(
-          'Your Brain Twin suggests a world. Each new sector cleared earns 30 XP and a first finish adds 50 XP. Only separate practice changes your estimates.',
-          'Votre profil propose un monde. Chaque nouveau secteur rapporte 30 XP, plus 50 XP à la première victoire. Seuls les exercices modifient vos estimations. Jeux en anglais.',
-          'يقترح ملفك عالمًا. تحصل على 30 نقطة لكل مرحلة جديدة و50 لأول إتمام. التدريب المنفصل فقط يغيّر تقديراتك. الألعاب بالإنجليزية.',
+          'Your Brain Twin picks a world and adjusts each new sector. Each new sector cleared earns 30 XP and a first finish adds 50 XP. Only separate practice changes your estimates.',
+          'Votre profil propose un monde et adapte chaque nouveau secteur. Chaque nouveau secteur rapporte 30 XP, plus 50 XP à la première victoire. Seuls les exercices modifient vos estimations. Certains messages restent en anglais.',
+          'يقترح ملفك عالمًا ويكيّف كل مرحلة جديدة. تحصل على 30 نقطة لكل مرحلة جديدة و50 لأول إتمام. التدريب المنفصل فقط يغيّر تقديراتك. بعض الرسائل بالإنجليزية.',
         )}
       </p>
       <div className="worlds">
@@ -156,7 +166,8 @@ export function Quests({
             <WorldLandscape world={q} />
             <div>
               <small>
-                {t(5 + q.d)} · {record(q)?.cleared || 0}/{levels}{' '}
+                {t(5 + q.d)} · {record(q)?.cleared || 0}/{levels} ·{' '}
+                {tierName(levelFor(record(q), twin[q.d]), L)}{' '}
                 {record(q)?.finished && <Check size={16} />}
               </small>
               <h2>{q.name}</h2>

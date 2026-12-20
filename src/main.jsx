@@ -37,6 +37,7 @@ import { routeQuestion } from './intent'
 import { profile, plan, rank, accuracy, coachFacts, domains } from './model'
 import { item, check } from './items'
 import { words, locales } from './words'
+import { Journal } from './QuestFit'
 import { Quests, QuestStrip } from './Quests'
 import { Welcome, Friend, Themes } from './Companion'
 import { bonus, growth, quests } from './journey'
@@ -577,6 +578,7 @@ function Workspace({ people, setPeople, person: owner }) {
         key={checks.length}
         {...{ person, t, L, a, twin, checks, journal, locale, customize }}
       />
+      <Journal {...{ journal, L, t, change }} />
       {summary(history)}
       {checksPanel}
       <ProgressPanel {...{ history, t, L, a, locale, start, best }} />
@@ -669,6 +671,7 @@ function Workspace({ people, setPeople, person: owner }) {
         start,
         journal,
         saveQuest,
+        twin,
         slug,
       }}
     />,
@@ -721,6 +724,18 @@ function Workspace({ people, setPeople, person: owner }) {
               </div>
               <h1>{t(75)}</h1>
               {summary(current)}
+              {page === 5 && slug && (
+                <button
+                  className="primary"
+                  onClick={() => {
+                    run(null)
+                    window.scrollTo(0, 0)
+                  }}
+                >
+                  {L('Back to quest', 'Retour à la quête', 'العودة للمغامرة')}
+                  <ArrowRight />
+                </button>
+              )}
               <button className="primary" onClick={() => go(1)}>
                 {t(1)}
               </button>

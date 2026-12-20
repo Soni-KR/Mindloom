@@ -22,11 +22,17 @@ Progress has a rolling 365-day activity grid and calendar-year views. Select a s
 
 Choose **Get started** on Home, or reopen **Guided setup** in Settings. Cheer on your explorer, take a break or catch three stars together. Jersey stars and card colors change at levels 1, 5, 10 and 15. The Focus, Arcade and Spark interfaces are independent of the explorer design.
 
-[Quest library](quests.png) · [Lighthouse Isles in play](isles.png)
+[Quest library](quests.png) · [Lighthouse Isles in play](isles.png) · [On foot in the Shifting Canopy](canopy.png)
 
-Open **Quests** to steer a cargo boat, tow ships, navigate shifting forest gates, steer a courier, rotate temple relics or operate a Mars rescue rover. Junior has two sectors per game and Standard has three. Use WASD or arrows to move, E or Space to interact, Q for secondary actions and Escape to pause. Touch pads, a manual, optional sound and fullscreen are available. Canvas instructions and in-world text are English. The library includes French and Arabic summaries. Canvas exploration has no full screen-reader equivalent.
+Open **Quests** to steer a cargo boat, tow ships, navigate shifting forest gates, steer a courier, rotate temple relics or operate a Mars rescue rover. Junior has two sectors per game and Standard has three. Use WASD or arrows to move, E or Space to interact, Q for secondary actions and Escape to pause. Touch pads, a manual, optional sound and fullscreen are available. Menus, controls and field manuals support English, French and Arabic. Some live objectives, titles and in-world labels remain in English. Canvas exploration has no full screen-reader equivalent.
 
-The current recommendation selects a suggested world. Each profile, game and mode has a separate local save. Each unique sector earns 30 XP and finishing a world for the first time adds 50 XP per mode. Replaying keeps the best score and never duplicates those rewards. Choose the linked controlled exercise to collect new evidence at the model's suggested level. Game performance never updates the posterior.
+Your profile’s explorer walks through the forest and temple and pilots the vehicles in the other four worlds. Edit your appearance in Profiles. The game pauses while the editor is open. Progress includes a quest journal with scores and resume links for each local profile and mode.
+
+The Brain Twin suggests a world and sets the challenge for each new sector using that skill’s practice estimate. Expand the tier above the game to compare the saved rules with the next recommendation. Guided offers more chart time, slower traffic, lower resource costs or temple clues. Stretch can shorten recall time, accelerate signals, remove the forest guide ring or reduce hearts. Resuming and retrying retain the current rules. Older saves keep their original settings until the next sector.
+
+The [policy](src/adventure/game-runtime/challenge.ts) uses pilot thresholds on the model’s latent scale. Guided applies with fewer than three unassisted answers, standard deviation above 0.88 or mean below −0.35. Otherwise Stretch requires at least six answers and a mean minus half a standard deviation of at least 0.55. Other sectors use Steady. These settings have yet to be calibrated with players.
+
+Each profile, game and mode has a separate local save. Each unique sector earns 30 XP and finishing a world for the first time adds 50 XP per mode. Replaying keeps the best score and never duplicates those rewards. Choose the linked controlled exercise to collect new evidence at the model's suggested level. Game performance never updates the posterior.
 
 **Checkpoints** appear under Brain Twin and Progress. Compare completed 18-round runs, three rounds per domain at level 3 of 5. No hints, adaptation, XP or training updates apply. The comparison is descriptive. Item difficulty and test reliability remain unvalidated. The history export covers training trials. Clearing practice also removes the active profile’s quest saves and checkpoints.
 
@@ -62,7 +68,7 @@ flowchart LR
 
 ## Evaluation
 
-Run `npm run games` for the scene and physics suite. With the dev server running, `npm run adventure` plays all six games, checks save restoration and completes a Junior Orbit Interceptor run with keyboard inputs. It also checks onboarding, profile isolation and checkpoints. Use Node 24 with Playwright Chromium or set EDGE=1 for Microsoft Edge.
+Run `npm run games` for the scene and physics suite. With the dev server running, `npm run adventure` plays all six games, checks save restoration and completes a Junior Orbit Interceptor run with keyboard inputs. It also checks onboarding, profile isolation, character edits, localized controls, checkpoints, journal links and changes in the recommended tier after practice. Use Node 24 with Playwright Chromium or set EDGE=1 for Microsoft Edge.
 
 Run `npm test` for model, exercise, language and coach checks including 50 generated evidence profiles. These are deterministic tests, not 50 LLM conversations. Run `npm run evaluate` to reproduce [results.json](results.json). With the dev server running, install Playwright Chromium via `npx playwright install chromium` and run `npm run browser`. Set EDGE=1 to use installed Microsoft Edge. The browser script exercises all six domains and checks layout overflow at 375, 768, 1024 and 1440 pixels with enlarged text in all languages. The optional demo script uses the same browser and requires FFmpeg on PATH or FFMPEG set to its executable.
 

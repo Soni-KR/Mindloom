@@ -12,6 +12,8 @@ People who want brief practice sessions may face subscription costs, language ba
 
 Six exercises collect evidence about performance at different difficulty levels. A Bayesian model estimates a distribution for each domain. A recommender compares 30 exercise and level combinations using expected information gain, challenge, practice need, preference and variety. The coach explains its decision with verified data. Optional local language processing routes questions to those explanations. Personal answers remain in the browser.
 
+Players take their customized explorer into all six games. Each new sector uses the matching Brain Twin estimate and its uncertainty to adjust mechanics such as chart time, convoy speed or lantern use. Players can inspect the recommendation, practice the skill and resume from their quest journal. Saved sectors keep their rules. Only controlled practice changes the estimates. The game difficulty thresholds are experimental.
+
 **What we learned**
 
 In a synthetic comparison, the adaptive strategy kept 57.4% of trials in our target challenge band. A simpler heuristic achieved lower estimation error. We need real participant feedback and item calibration before drawing conclusions about impact. Mindloom is a practice tool without diagnostic claims.

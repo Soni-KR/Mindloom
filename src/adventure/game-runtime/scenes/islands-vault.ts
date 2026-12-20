@@ -1,3 +1,4 @@
+import { settings } from '../challenge'
 import type { Audience } from '../../audience-policy'
 import {
   baseState,
@@ -320,16 +321,16 @@ function islandsUpdate(
   }
   if (input.command === 'recall-chart') {
     data.aidCount++
-    data.chartUntil = state.elapsed + 10
+    data.chartUntil = state.elapsed + settings(state).seconds
     state.score = Math.max(0, state.score - 5)
     changed(
       state,
-      `Navigator's aid: ${dispatchText(data)}. The chart closes in ten seconds.`,
+      `Navigator's aid: ${dispatchText(data)}. The chart closes in ${settings(state).seconds} seconds.`,
     )
     effects.push(effect(state.player, 'ping', 'Chart recalled', '#8edbff'))
   }
   if (input.command === 'replay-radio' && data.radio) {
-    data.radioUntil = state.elapsed + 10
+    data.radioUntil = state.elapsed + settings(state).seconds
     changed(state, data.radio)
     effects.push(effect(state.player, 'ping', 'Radio replay', '#ffc56f'))
   }
@@ -357,7 +358,7 @@ function islandsUpdate(
       )
       effects.push(effect(target, 'success', 'Lighthouse restored', '#7de9b0'))
     } else {
-      data.chartUntil = state.elapsed + 12
+      data.chartUntil = state.elapsed + settings(state).seconds + 2
       changed(
         state,
         `${data.mode === 'diary' ? 'Storm diary' : 'Harbor dispatch'}: ${dispatchText(data)}`,
@@ -427,7 +428,7 @@ function islandsUpdate(
       const [first, second] = remaining
       ;[first.cargo, second.cargo] = [second.cargo, first.cargo]
       data.radioSent = true
-      data.radioUntil = state.elapsed + 14
+      data.radioUntil = state.elapsed + settings(state).seconds + 4
       data.radio = `RADIO CHANGE: ${STATIONS[first.station].name} now needs ${CARGO[first.cargo]}; ${STATIONS[second.station].name} now needs ${CARGO[second.cargo]}. Other orders stay the same.`
       changed(state, data.radio)
       effects.push(effect(state.player, 'ping', 'New dispatch!', '#ffc56f'))
@@ -532,9 +533,24 @@ function islandsDraw(ctx: CanvasRenderingContext2D, state: GameState) {
   }
   const closeToHarbor = distance(state.player, { x: 180, y: 490 }) < 280
   if (closeToHarbor || state.elapsed < data.chartUntil) {
-    const x = closeToHarbor ? 30 : state.player.x - 180
-    const y = closeToHarbor ? 165 : state.player.y - 270
+    // Keep every row on screen even when the camera reaches a world edge.
+    ctx.save()
+    const camera = ctx.getTransform()
+    const left = -camera.e / camera.a,
+      top = -camera.f / camera.d
+    const width = ctx.canvas.width / camera.a,
+      span = ctx.canvas.height / camera.d
     const height = 92 + data.order.length * 30
+    const scale = Math.min(1, (width - 20) / 400, (span * 0.43) / height)
+    const rightSide = state.player.x - left < width / 2 && width > 840
+    const below = state.player.y - top < height * scale + 70 && !rightSide
+    ctx.translate(
+      left + (rightSide ? width - 400 * scale - 12 : 12),
+      top + (below ? span - height * scale - 12 : 12),
+    )
+    ctx.scale(scale, scale)
+    const x = 0,
+      y = 0
     panel(ctx, x, y, 400, height)
     ctx.fillStyle = '#d7efff'
     ctx.font = 'bold 18px sans-serif'
@@ -560,17 +576,18 @@ function islandsDraw(ctx: CanvasRenderingContext2D, state: GameState) {
           : data.mode === 'diary'
             ? `${i + 1}. ${STATIONS[station].name}: ${EVENTS[i]}`
             : `${i + 1}. ${STATIONS[station].name} beacon`
-      ctx.fillText(line, x + 18, y + 84 + i * 30)
+      ctx.fillText(line, x + 18, y + 84 + i * 30, 364)
     })
+    ctx.restore()
   }
   if (data.cargo.length) {
     const cargo = data.cargo[data.selected]
     ctx.fillStyle = CARGO_COLORS[cargo]
-    ctx.fillRect(state.player.x - 11, state.player.y - 47, 22, 22)
+    ctx.fillRect(state.player.x - 11, state.player.y - 61, 22, 22)
     ctx.fillStyle = '#fff'
     ctx.font = 'bold 13px sans-serif'
     ctx.textAlign = 'center'
-    ctx.fillText(CARGO[cargo], state.player.x, state.player.y - 56)
+    ctx.fillText(CARGO[cargo], state.player.x, state.player.y - 68)
   }
   if (data.mode === 'diary' && data.step) {
     ctx.fillStyle = '#ffe2a9'
@@ -1287,7 +1304,10 @@ function vaultDraw(ctx: CanvasRenderingContext2D, state: GameState) {
       ctx.fillText('→', x + 109, y + 62)
       ctx.fillText('→', x + 109, y + 116)
       ctx.font = 'bold 26px sans-serif'
-      ctx.fillText('?', x + 170, y + 118)
+      if (state.tier === 'guided' && state.elapsed < data.hintUntil) {
+        ctx.font = 'bold 15px sans-serif'
+        ctx.fillText('↻ × ' + details.turn, x + 170, y + 116)
+      } else ctx.fillText('?', x + 170, y + 118)
     }
     if (details.artifactId) {
       const artifact = state.entities.find(
@@ -1328,13 +1348,13 @@ function vaultDraw(ctx: CanvasRenderingContext2D, state: GameState) {
     const rune = runeData(held)
     ctx.fillStyle = '#241d39'
     ctx.beginPath()
-    ctx.arc(state.player.x + 30, state.player.y - 32, 28, 0, Math.PI * 2)
+    ctx.arc(state.player.x + 48, state.player.y - 32, 28, 0, Math.PI * 2)
     ctx.fill()
     drawGlyph(
       ctx,
       rune.glyph,
       rune.orientation,
-      state.player.x + 30,
+      state.player.x + 48,
       state.player.y - 35,
       21,
       '#ffc56f',

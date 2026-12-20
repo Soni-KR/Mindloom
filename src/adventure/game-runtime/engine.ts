@@ -7,6 +7,7 @@ import type {
   Vec2,
 } from './types'
 import { changed } from './types'
+import { validTier, settings, type Tier } from './challenge'
 
 export const EMPTY_INPUT: GameInput = {
   x: 0,
@@ -114,10 +115,18 @@ export function enterSector(
   audience: Audience,
   level: number,
   carriedScore = 0,
+  tier?: Tier,
 ): GameState {
   const state = scene.create(seed, audience, level)
   state.score = finite(carriedScore) ? Math.max(0, carriedScore) : 0
   state.sectorEntryScore = state.score
+  if (tier) {
+    state.tier = tier
+    if (state.domain === 'reasoning') {
+      state.health += settings(state).hearts
+      state.maxHealth = state.health
+    }
+  }
   return state
 }
 
@@ -129,7 +138,14 @@ export function restartSector(
 ): GameState {
   // Replaying a sector discards that sector's earned points. Scores carried
   // from completed sectors survive; older saves without a checkpoint use zero.
-  return enterSector(scene, seed, audience, state.level, state.sectorEntryScore)
+  return enterSector(
+    scene,
+    seed,
+    audience,
+    state.level,
+    state.sectorEntryScore,
+    state.tier,
+  )
 }
 
 function compatible(template: unknown, value: unknown, depth = 0): boolean {
@@ -250,6 +266,7 @@ export function restoreGame(
     !validJson(raw) ||
     raw.runtime !== 'canvas-v1' ||
     raw.domain !== scene.domain ||
+    (raw.tier !== undefined && !validTier(raw.tier)) ||
     !Number.isInteger(raw.level) ||
     (raw.level as number) < 0 ||
     (raw.level as number) >= (audience === 'junior' ? 2 : 3)

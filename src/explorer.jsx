@@ -19,6 +19,7 @@ import { REGIONS } from './legacy/regions'
 import { RADAR_AXES, radarPoint, radarGeometry } from './legacy/radar.ts'
 import { accuracy, domains } from './model'
 import './explorer.css'
+import { setQuestOverlayPaused } from './adventure/quest-interruption'
 
 const colors = [
   '#9971e8',
@@ -34,6 +35,7 @@ export function People({ people, person, setPeople, t, L }) {
   const [draft, edit] = useState(person)
   const open = () => {
     edit(person)
+    setQuestOverlayPaused(true)
     dialog.current.showModal()
   }
   function select(p) {
@@ -52,7 +54,11 @@ export function People({ people, person, setPeople, t, L }) {
       >
         <Avatar person={person} />
       </button>
-      <dialog ref={dialog} className="profiles">
+      <dialog
+        ref={dialog}
+        className="profiles"
+        onClose={() => setQuestOverlayPaused(false)}
+      >
         <div className="line">
           <h2>{L('Profiles', 'Profils', 'الملفات الشخصية')}</h2>
           <button aria-label={t(40)} onClick={() => dialog.current.close()}>
