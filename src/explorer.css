@@ -1,0 +1,487 @@
+.actions,
+.roster,
+.skins,
+.journey,
+.journey > div,
+.toggle,
+.award,
+.mentor {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.fox {
+  display: inline-block;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  vertical-align: middle;
+  filter: drop-shadow(0 3px 2px #4224561c);
+}
+.face {
+  padding: 0;
+  border-radius: 50%;
+  background: var(--wash);
+  border: 1px solid var(--line);
+}
+.roster {
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.roster button,
+.skins button {
+  padding: 0.4rem;
+  overflow-wrap: anywhere;
+}
+.roster button[aria-pressed='true'],
+.skins button[aria-pressed='true'],
+.toggle button[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--purple);
+  background: var(--wash);
+  color: var(--purple);
+}
+.profiles label {
+  flex-wrap: wrap;
+}
+.profiles input {
+  max-width: 100%;
+  min-width: 130px;
+}
+.skins {
+  margin-top: 1rem;
+  justify-content: space-between;
+}
+.skins button {
+  flex-direction: column;
+  flex: 1;
+  font-size: 0.8rem;
+}
+.skins .fox {
+  width: 80px;
+  height: 80px;
+}
+.journey {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 0.9rem 1.35rem;
+}
+.journey > div {
+  flex-wrap: wrap;
+}
+.journey b {
+  color: var(--ink);
+}
+.journey svg {
+  width: 21px;
+  color: #975312;
+  fill: #ffe199;
+}
+.journey div:nth-child(2) svg {
+  color: #cb491a;
+  fill: #ffbd75;
+}
+.journey div:last-child svg {
+  color: var(--purple);
+  fill: var(--wash);
+}
+progress {
+  width: 7rem;
+  height: 0.55rem;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  accent-color: var(--purple);
+  background: var(--line);
+}
+progress::-webkit-progress-bar {
+  background: var(--line);
+}
+progress::-webkit-progress-value {
+  background: var(--purple);
+}
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.54fr) minmax(0, 1fr);
+  gap: 1.4rem;
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.dashboard .hero {
+  background-size: cover;
+  background-position: 65% center;
+  padding: 2rem;
+}
+.dashboard .hero h2 {
+  font-size: clamp(1.8rem, 3.2vw, 2.45rem);
+  max-width: 65%;
+  line-height: 1.2;
+  margin: 0.7rem 0 1rem;
+}
+.dashboard .meta {
+  flex-wrap: wrap;
+  max-width: 64%;
+  color: #302849;
+}
+.host {
+  position: absolute;
+  inset-inline-end: 5%;
+  bottom: 9%;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  width: 31%;
+  max-width: 205px;
+}
+.host:hover {
+  background: transparent;
+}
+.host span:last-child {
+  background: #fff;
+  color: #332251;
+  border-radius: 20px;
+  padding: 0.18rem 0.85rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+.host .fox {
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  filter: drop-shadow(0 10px 5px #30205733);
+}
+.celebrate .fox,
+.mentor .fox {
+  width: 100px;
+  height: 100px;
+}
+.celebrate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--purple);
+}
+.mentor {
+  float: inline-end;
+  flex-direction: column;
+  color: var(--purple);
+  margin-inline-start: 1rem;
+}
+.atlas {
+  background: radial-gradient(ellipse at 30% 55%, #f2edff, white 70%);
+  padding: 1.2rem 1.6rem;
+}
+.atlas .line {
+  flex-wrap: wrap;
+}
+.atlas.mini {
+  padding: 0.7rem 1.35rem 1rem;
+}
+.mapbody {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 1rem;
+}
+.plot {
+  position: relative;
+  max-width: 31rem;
+  width: 55%;
+}
+.mini .plot {
+  width: 100%;
+  max-width: 21rem;
+}
+.plot > svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.plot g[role='button'] {
+  cursor: pointer;
+}
+.zone {
+  stroke: transparent;
+  stroke-width: 5;
+  transition: stroke 0.15s;
+}
+.plot g:is(:hover, :focus-visible, [aria-pressed='true']) .zone {
+  stroke: #3d2966;
+}
+.plot g:focus-visible {
+  outline: none;
+}
+.mapfox {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  transform: translate(-50%, -50%);
+  width: 17%;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #fff8ee;
+  pointer-events: none;
+  box-shadow: 0 3px 10px #40306232;
+}
+.mapfox .fox {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.mini > small {
+  text-align: center;
+}
+.detail {
+  flex: 1;
+  max-width: 23rem;
+}
+.detail strong {
+  font-size: 1.5rem;
+}
+.toggle {
+  padding: 0.3rem;
+  background: var(--bg);
+  border-radius: 14px;
+}
+.toggle button {
+  font-size: 0.9rem;
+}
+.analytics {
+  align-items: stretch;
+}
+.analytics section {
+  min-width: 0;
+}
+.heat {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.4rem;
+  margin: 1rem 0;
+  text-align: center;
+}
+.heat button {
+  padding: 0;
+  background: var(--bg);
+  font-size: 0.9rem;
+}
+.heat button[data-count='1'] {
+  background: #e5deff;
+  color: #3c285e;
+}
+.heat button[data-count='2'] {
+  background: #b4a0f4;
+  color: #201442;
+}
+.heat button[data-count='3'] {
+  background: var(--purple);
+  color: white;
+}
+.heat button[aria-pressed='true'] {
+  outline: 2px solid var(--purple);
+  outline-offset: 1px;
+}
+.award {
+  min-height: 3.15rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 700;
+}
+.award svg:last-child {
+  margin-inline-start: auto;
+}
+.award.won {
+  color: var(--purple);
+}
+.award.won svg:first-child {
+  fill: #ffe79c;
+  stroke: #935519;
+}
+.domainrow {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) 2fr 4rem 7rem;
+  text-align: start;
+  width: 100%;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.domainrow .track {
+  margin: 0;
+}
+.export {
+  width: fit-content;
+  margin-bottom: 1rem;
+}
+.contrast .atlas {
+  background: white;
+}
+.contrast .heat button {
+  border: 1px solid;
+}
+.heading h1,
+.host,
+.roster button {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1140px) {
+  .bar {
+    flex-wrap: wrap;
+    padding: 0.6rem 0;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-around;
+    flex-wrap: wrap;
+  }
+  .dashboard {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+  .dashboard .hero {
+    padding: 1.4rem;
+  }
+  .dashboard .hero h2 {
+    font-size: 1.8rem;
+  }
+}
+@media (max-width: 900px) {
+  .dashboard,
+  .mapbody {
+    display: block;
+  }
+  .plot,
+  .detail {
+    width: 100%;
+    margin: auto;
+  }
+  .atlas > small {
+    margin-top: 1rem;
+  }
+  .dashboard .hero {
+    min-height: 260px;
+  }
+  .host {
+    max-width: 165px;
+  }
+  .journey {
+    gap: 1rem;
+  }
+  .columns {
+    display: block;
+  }
+}
+@media (max-width: 650px) {
+  .dashboard .hero,
+  .hero {
+    background-size:
+      100% 100%,
+      160% 70%;
+    background-position: right bottom;
+    padding: 1.2rem;
+  }
+  .dashboard .hero h2,
+  .dashboard .meta {
+    max-width: 100%;
+  }
+  .dashboard .hero .primary,
+  .hero .primary {
+    padding: 0.7rem 0.85rem;
+    max-width: 58%;
+    gap: 0.5rem;
+  }
+  .host {
+    inset-inline-end: 3%;
+    bottom: 5%;
+    width: 34%;
+  }
+  .host span:last-child {
+    font-size: 0.72rem;
+  }
+  .journey {
+    font-size: 0.79rem;
+    padding: 0.8rem;
+    gap: 0.6rem;
+  }
+  .journey > div {
+    gap: 0.3rem;
+  }
+  .journey > div:first-child {
+    width: 100%;
+  }
+  .journey progress {
+    flex: 1;
+  }
+  .journey svg {
+    width: 17px;
+  }
+  .domainrow {
+    grid-template-columns: 1fr 4rem;
+  }
+  .domainrow .track {
+    grid-row: 2;
+  }
+  .domainrow small {
+    font-size: 0.72rem;
+  }
+  .skins .fox {
+    width: 56px;
+    height: 56px;
+  }
+  .skins {
+    gap: 0.25rem;
+  }
+  .heat {
+    gap: 0.22rem;
+  }
+  .heat small {
+    font-size: 0.65rem;
+  }
+  .heat button {
+    font-size: 0.77rem;
+  }
+  .mentor {
+    float: none;
+    flex-direction: row;
+    margin: 0;
+  }
+  .mentor .fox {
+    width: 55px;
+    height: 55px;
+  }
+  .atlas {
+    padding: 1rem;
+  }
+  .mapfox {
+    border-width: 1px;
+  }
+  .analytics .line {
+    flex-wrap: wrap;
+  }
+  .actions {
+    gap: 0.3rem;
+  }
+}
+
+.last {
+  background: var(--bg);
+  margin: 0.4rem 0;
+  width: 100%;
+  justify-content: space-between;
+  text-align: start;
+  flex-wrap: wrap;
+}
+.last span:nth-child(2) {
+  margin-inline-start: auto;
+}

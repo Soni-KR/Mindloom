@@ -23,6 +23,15 @@ import {
 } from 'lucide-react'
 import '@fontsource-variable/manrope'
 import './style.css'
+import { activity } from './activity'
+import {
+  Fox,
+  People,
+  Journey,
+  MapPanel,
+  ProgressPanel,
+  local,
+} from './explorer'
 import { routeQuestion } from './intent'
 import { profile, plan, rank, accuracy, coachFacts, domains } from './model'
 import { item, check } from './items'
@@ -59,13 +68,23 @@ function Badge({ d }) {
   )
 }
 function App() {
-  const [s, save] = useSaved('mindloom.settings', {
+  const [people, setPeople] = useSaved('mindloom.people', {
+    active: 'first',
+    list: [{ id: 'first', name: 'Explorer', fox: 'Luma', skin: 0 }],
+  })
+  const person = people.list.find((p) => p.id === people.active)
+  return <Workspace key={person.id} {...{ people, setPeople, person }} />
+}
+function Workspace({ people, setPeople, person }) {
+  const suffix = person.id === 'first' ? '' : '.' + person.id
+  const [selected, setSelected] = useState(0)
+  const [s, save] = useSaved('mindloom.settings' + suffix, {
     lang: 0,
     mode: 2,
     fav: -1,
     count: 3,
   })
-  const [history, record, error] = useSaved('mindloom.history', [])
+  const [history, record, error] = useSaved('mindloom.history' + suffix, [])
   const [page, setPage] = useState(route),
     [session, run] = useState(null),
     [topic, ask] = useState(41),
@@ -180,10 +199,28 @@ function App() {
       </small>
     </section>
   )
+  const L = local(s.lang),
+    a = activity(history)
+  const mapProps = {
+    t,
+    L,
+    twin,
+    selected,
+    setSelected,
+    person,
+    start,
+    best,
+    icons,
+  }
+  const journey = <Journey {...{ a, t, L }} />
+  const last = history.filter((r) => r.id === history.at(-1)?.id)
   const home = (
     <>
       <div className="line heading">
-        <h1>{t(17)}</h1>
+        <h1>
+          {L('Hello', 'Bonjour', 'مرحبًا')}
+          {s.lang === 2 ? '،' : ','} <bdi>{person.name}</bdi>
+        </h1>
         <span>
           {new Date().toLocaleDateString(locale, {
             weekday: 'long',
@@ -192,22 +229,34 @@ function App() {
           })}
         </span>
       </div>
-      <section className="hero">
-        <div className="eyebrow">
-          <Sparkles size={17} />
-          {t(87)}
-        </div>
-        <h2>{t(18)}</h2>
-        <div className="meta">
-          <Clock3 size={17} /> ~{s.count} {t(20)} <span>·</span>
-          <Layers size={17} />
-          {s.count} {t(21)}
-        </div>
-        <button className="primary" onClick={() => start()}>
-          {t(19)}
-          <ArrowRight size={19} />
-        </button>
-      </section>
+      {!s[30] && journey}
+      <div className={s[30] ? '' : 'dashboard'}>
+        <section className="hero">
+          <button
+            className="host"
+            aria-label={person.fox}
+            onClick={() => document.querySelector('.face').click()}
+          >
+            <Fox person={person} live still={s[29]} />
+            <span>{person.fox}</span>
+          </button>
+          <div className="eyebrow">
+            <Sparkles size={17} />
+            {t(87)}
+          </div>
+          <h2>{t(18)}</h2>
+          <div className="meta">
+            <Clock3 size={17} /> ~{s.count} {t(20)} <span>·</span>
+            <Layers size={17} />
+            {s.count} {t(21)}
+          </div>
+          <button className="primary" onClick={() => start()}>
+            {t(19)}
+            <ArrowRight size={19} />
+          </button>
+        </section>
+        {!s[30] && <MapPanel {...mapProps} compact open={() => go(1)} />}
+      </div>
       <div className="columns">
         <section>
           <div className="line">
@@ -218,13 +267,29 @@ function App() {
             </button>
           </div>
           {rows(list)}
+          {last.length > 0 && !s[30] && (
+            <button className="last" onClick={() => go(4)}>
+              <span>
+                {L('Last session', 'Dernière séance', 'الجلسة الأخيرة')}
+                <small>
+                  {new Date(last[0].id).toLocaleDateString(locale)} ·{' '}
+                  {last.length} {t(56)}
+                </small>
+              </span>
+              <span>
+                {accuracy(last)}
+                <small>{t(55)}</small>
+              </span>
+              <ChevronRight size={18} />
+            </button>
+          )}
         </section>
         {!s[30] && (
           <aside>
             {weekly}
             <section className="note">
               <h2>
-                <Sparkles size={21} />
+                <Fox person={person} mood={4} />
                 {t(23)}
               </h2>
               {note}
@@ -265,6 +330,7 @@ function App() {
   const pages = [
     home,
     <>
+      <MapPanel {...mapProps} />
       <p>{t(51)}</p>
       <div className="grid">
         {twin.map(({ d, n, score, spread }) => (
@@ -299,6 +365,10 @@ function App() {
       {rows(domains.map(best))}
     </section>,
     <section className="coach">
+      <div className="mentor">
+        <Fox person={person} live still={s[29]} />
+        {person.fox}
+      </div>
       <h2>
         <Sparkles />
         {t(23)}
@@ -363,7 +433,9 @@ function App() {
       </div>
     </section>,
     <>
+      {journey}
       {summary(history)}
+      <ProgressPanel {...{ history, t, L, a, locale, start, best }} />
       {sessions.length > 0 && (
         <section>
           <h2>{t(110)}</h2>
@@ -446,9 +518,12 @@ function App() {
               ))}
             </nav>
           )}
-          <button className="settings" aria-label={t(26)} onClick={open}>
-            <Settings2 size={22} />
-          </button>
+          <div className="actions">
+            {!session && <People {...{ people, person, setPeople, t, L }} />}
+            <button className="settings" aria-label={t(26)} onClick={open}>
+              <Settings2 size={22} />
+            </button>
+          </div>
         </div>
       </header>
       <main>
@@ -456,6 +531,12 @@ function App() {
         {session ? (
           session.done ? (
             <section className="game">
+              <div className="celebrate">
+                <Fox person={person} mood={8} />
+                <b>
+                  {person.fox} · +{current.length * 10} XP
+                </b>
+              </div>
               <h1>{t(75)}</h1>
               {summary(current)}
               <button className="primary" onClick={() => go(1)}>

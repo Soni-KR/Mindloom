@@ -41,8 +41,41 @@ try {
     ),
     18,
   )
+  await click('Radar')
+  assert.equal(await p.locator('.plot circle[r="5"]').count(), 6)
+  await p.locator('.plot g[role=button]').nth(2).press('Enter')
+  assert.equal(await p.locator('.detail h2').innerText(), 'Flexibility')
+  if (process.env.CAPTURE)
+    await p.screenshot({ path: 'radar.png', fullPage: true })
+  await p.locator('nav a').nth(4).click()
+  await p.waitForSelector('.heat')
+  assert.equal(await p.locator('.heat button').count(), 28)
+  assert.equal(await p.locator('.award.won').count(), 2)
+  if (process.env.CAPTURE)
+    await p.screenshot({ path: 'progress.png', fullPage: true })
+  await p.locator('.domainrow').nth(1).click()
+  await p.locator('.analytics .heat button').first().click()
+  await click('Profiles')
+  await click('New profile')
+  await p.getByLabel('Your name').fill('Sam')
+  await p.getByLabel('Fox name').fill('Pip')
+  await click('Pixel')
+  await click('Save profile')
+  await p.locator('nav a').first().click()
+  await p.waitForSelector('.host')
+  assert.match(await p.locator('h1').innerText(), /Sam/)
+  assert.equal(await p.locator('.host').innerText(), 'Pip')
+  assert.match(await p.locator('.journey').innerText(), /0 XP/)
+  await p.reload()
+  await p.waitForSelector('.host')
+  assert.match(await p.locator('.host .fox').getAttribute('style'), /pixel/)
+  await click('Profiles')
+  await click('Explorer')
+  assert.match(await p.locator('.journey').innerText(), /180 XP/)
+  await p.locator('.plot g[role=button]').last().click()
+  assert.equal(await p.locator('.detail h2').innerText(), 'Planning')
   await p.locator('nav a').nth(3).click()
-  await p.locator('input[type=text]').fill('Why this exercise?')
+  await p.locator('.coach input[type=text]').fill('Why this exercise?')
   await click('Ask')
   await p.waitForFunction(
     () => document.querySelector('form [role=status]').textContent !== '…',
@@ -57,12 +90,17 @@ try {
     await p.locator('.settings').click()
 
     await p.locator('dialog select').first().selectOption(String(lang))
-    await p.locator('dialog input').first().check()
-    await p.locator('dialog .primary').click()
+    await p.locator('dialog[open] input').first().check()
+    await p.locator('dialog[open] .primary').click()
     for (const width of [375, 768, 1024, 1440]) {
       await p.setViewportSize({ width, height: 900 })
       for (let i = 0; i < 5; i++) {
         await p.locator('nav a').nth(i).click()
+        await p
+          .locator('nav a')
+          .nth(i)
+          .locator('xpath=self::*[@aria-current="page"]')
+          .waitFor()
         const extra = await p.evaluate(
           () => document.documentElement.scrollWidth - innerWidth,
         )

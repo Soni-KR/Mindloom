@@ -58,10 +58,18 @@ try {
     5,
     'Mindloom  /  Short, free cognitive exercises for people who want practice at their own pace.',
   )
+  await click('Profiles')
+  await p.getByLabel('Your name').fill('Sam')
+  await click('Calm')
+  await frame(
+    4,
+    'Each local profile has its own fox companion, settings and practice history.',
+  )
+  await click('Save profile')
   await click('Settings')
   await p.locator('dialog select').first().selectOption('2')
   await p.locator('dialog select').nth(1).selectOption('1')
-  await p.locator('dialog .primary').click()
+  await p.locator('dialog[open] .primary').click()
   await frame(
     5,
     'Choose Arabic, French or English. Change text size, contrast, motion and session length.',
@@ -103,6 +111,11 @@ try {
     6,
     'The Bayesian model estimates performance and uncertainty. Untested domains stay blank.',
   )
+  await click('Radar')
+  await frame(
+    5,
+    'The dot shows your estimate. The shaded segment shows uncertainty for that skill.',
+  )
   async function nav(i) {
     await p.locator('nav a').nth(i).click()
   }
@@ -122,7 +135,12 @@ try {
     'The plan balances expected information gain, challenge, practice needs, preference and variety.',
   )
   await nav(4)
+  await frame(
+    5,
+    'Daily activity and milestones reward participation. XP stays separate from performance.',
+  )
   await p.locator('summary').click()
+  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await frame(
     5,
     'Review the session, including difficulty and timing. These are practice estimates, not clinical scores.',

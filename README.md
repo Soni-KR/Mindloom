@@ -8,6 +8,14 @@ Mindloom helps people with limited time, connectivity or access to paid tools pr
 
 ![Mindloom home page](home.png)
 
+[Skill radar](radar.png) · [Progress dashboard](progress.png) · Screenshots with activity show automated test sessions.
+
+## Profiles and progress
+
+Select the fox in the header to create or switch local profiles. Give your companion a name and choose Spark, Calm or Pixel artwork. The first profile retains any previous Mindloom practice. Profiles are separate local records, accessible to everyone sharing this browser. Each submitted round earns 10 participation XP and every 100 XP advances a level. A streak can continue through today if you practiced yesterday. These rewards do not affect the Bayesian model.
+
+Select a colored region on the dashboard to open that domain. Switch to Radar for a six-axis view with optional uncertainty bars. A closed polygon appears only after all six domains have evidence. Progress includes a selectable four-week calendar, milestones, per-domain drill-down, session history and JSON export.
+
 ## Try it
 
 Use Node 24 and npm. Run `npm ci`, then `npm run dev` and visit http://localhost:5198. No account, database, API key or GPU is required for the core experience. For static hosting run `npm run build` and serve the contents of dist. Hash routes work without server rewrites.
@@ -55,7 +63,8 @@ Adaptive selection spent the most trials in the challenge band. The heuristic ha
 
 ## Prior work and event contributions
 
-Mindloom builds on AI4Brain's cognitive practice concept, six-domain framing and earlier Brain Twin ideas. The first commit isolates four pre-existing TypeScript helpers from AI4Brain's src/games folders in [src/legacy](src/legacy). They supply the sequence bank and comparison, target positions, rule/card data and number puzzles. A new repository does not make those contributions new.
+Mindloom builds on AI4Brain's cognitive practice concept, six-domain framing and earlier Brain Twin ideas. The first commit isolates four pre-existing TypeScript helpers from AI4Brain's src/games folders in [src/legacy](src/legacy). They supply the sequence bank and comparison, target positions, rule/card data and number puzzles. The restored dashboard also uses AI4Brain’s original BrainMap region paths, territory colors, cognitive-radar geometry, and fox sprite sheets and atlas helper. The included page-mascot MIT notice is in public/mascots. The dashboard and calendar adapt the earlier Focus and adventure design patterns to Mindloom’s measured trials.
 
 For ForgeHacks we built a separate application, including the new interface and landscape illustration, multilingual and accessible controls, exercise runner and variants, quick matching and route puzzles, trial storage, Bayesian estimator, information-gain ranking, evidence-based coach, local intent integration, analytics, simulation, tests and demo. OpenAI Codex assisted with implementation, testing and documentation. The original project's database, credentials, Git history and application shell are excluded.
+
 

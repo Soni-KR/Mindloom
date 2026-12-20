@@ -73,3 +73,18 @@ test('Offline routing in three languages', () => {
   assert.equal(routeQuestion('ما الذي أتدرب عليه اليوم؟'), 'routine')
   assert.equal(routeQuestion('Do I have dementia?'), 'other')
 })
+import { activity } from './src/activity.js'
+test('Calendar, level, longest and ongoing streak count participation independently', () => {
+  const now = new Date(2026, 11, 20, 12)
+  const rows = [1, 1, 2, 4, 5, 6, 7, 8, 9, 10].map((n) => ({
+    d: n % 2,
+    time: new Date(2026, 11, 20 - n, 12).getTime(),
+  }))
+  const a = activity(rows, now)
+  assert.deepEqual(
+    [a.days, a.streak, a.longest, a.xp, a.level, a.covered],
+    [9, 2, 7, 100, 2, 2],
+  )
+  assert.equal(a.calendar[26].rows.length, 2)
+  assert.equal(activity([], now).streak, 0)
+})
