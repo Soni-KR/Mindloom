@@ -1,0 +1,72 @@
+.world-atlas {
+  position: relative;
+  aspect-ratio: 2/1;
+  min-height: 480px;
+  isolation: isolate;
+  border-radius: 24px;
+  overflow: hidden;
+  margin-block: 1rem;
+  background: #b9e6f5;
+}
+.world-atlas > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  z-index: -1;
+}
+.world-atlas button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: var(--card);
+  padding: 0 0.8rem 0.6rem;
+  flex-direction: column;
+  gap: 0.14rem;
+  font-size: 0.94rem;
+  max-width: 31%;
+  box-shadow: 0 6px 0 #20224a22;
+}
+.world-atlas button span {
+  margin-top: -24px;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pin);
+  color: #fff;
+  border: 4px solid var(--card);
+}
+.world-atlas button small {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.world-atlas button:hover {
+  outline: 3px solid var(--pin);
+}
+.world-atlas button:focus-visible {
+  outline: 4px solid #131029;
+}
+@media (max-width: 680px) {
+  .world-atlas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem 0.65rem;
+    padding: 2.75rem 0.75rem 1rem;
+    aspect-ratio: auto;
+  }
+  .world-atlas button {
+    position: static;
+    transform: none;
+    max-width: 100%;
+    padding-inline: 0.25rem;
+    overflow-wrap: anywhere;
+  }
+  .world-atlas > svg {
+    display: none;
+  }
+  .world-atlas {
+    background: linear-gradient(145deg, #afdedd, #bfc4ee 40%, #f1ceab 80%);
+  }
+}

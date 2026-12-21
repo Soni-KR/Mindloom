@@ -1,3 +1,4 @@
+import { offline } from './offline.mjs'
 import { defineConfig } from 'vite'
 import { classify } from './coach.mjs'
 function setup(server) {
@@ -28,6 +29,7 @@ function setup(server) {
 }
 export default defineConfig({
   plugins: [
+    offline(),
     {
       name: 'local-coach',
       configureServer: setup,

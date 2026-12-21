@@ -80,6 +80,8 @@ interface PacketData {
   same: boolean
   speed: number
   resolved: boolean
+  visibleAt?: number
+  laneMs?: number
 }
 
 const trafficData = (state: GameState) => state.data as unknown as TrafficData
@@ -688,12 +690,24 @@ function updateRelay(
     (e) => e.kind === 'packet' && e.active !== false,
   )) {
     const info = packetData(packet)
+    if (packet.x <= W && info.visibleAt === undefined)
+      info.visibleAt = state.elapsed
+    if (
+      info.visibleAt !== undefined &&
+      info.laneMs === undefined &&
+      Math.abs(state.player.y - (info.same ? SAME_Y : DIFFERENT_Y)) <= 51
+    )
+      info.laneMs = Math.round((state.elapsed - info.visibleAt) * 1000)
     const oldX = packet.x
     packet.x -= dt * info.speed * pace
     // A crossing is evaluated once, at the actual moving gate plane. Steering
     // afterwards cannot change a receipt, and a save retains that receipt.
     if (!info.resolved && oldX >= state.player.x && packet.x < state.player.x) {
       info.resolved = true
+      if (info.laneMs !== undefined) {
+        state.data.laneTotal = Number(state.data.laneTotal || 0) + info.laneMs
+        state.data.laneCount = Number(state.data.laneCount || 0) + 1
+      }
       const correctY = info.same ? SAME_Y : DIFFERENT_Y
       const correct = Math.abs(state.player.y - correctY) <= 51
       if (correct) {

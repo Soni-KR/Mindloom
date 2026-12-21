@@ -10,6 +10,18 @@ Mindloom helps people with limited time, connectivity or access to paid tools pr
 
 [Skill radar](radar.png) · [Progress dashboard](progress.png) · Screenshots with activity show automated test sessions.
 
+## Brain Twin 2.0
+
+[Forecast](forecast.png) · [Evaluation lab](evaluation.png) · [Pocket arcade](arcade.png)
+
+- Try [a temporary synthetic profile](http://localhost:5198/?demo=1#twin) during judging. This mode uses an in-memory store and resets on reload. Real profile data stays separate.
+- **Brain Twin** shows six ranking contributions, a forecast after 0–60 days without practice, and the change across the last six unassisted responses once nine are available. Each gap of at least a day mixes the posterior with its initial prior, retaining a fraction 2^(−days/45). This experimental half-life is uncalibrated. The forecast band is ±1 standard deviation of the modeled success probability, clipped to 0–100%.
+- **Weekly missions** rank skills from pre-Monday history and current preferences. Sunday revisits the first skill. The level adapts with current practice. A break suggestion compares recent answer times with at least six prior unassisted observations at the same level and skill. Interruptions can affect timing.
+- **Progress** shows the latest 60 attempts per quest and mode. Snapshot updates replace the current attempt. Track chart help, order errors, missed ships, false alarms, rune shifts, signals, relic rotations, seals, rescue distance and fuel. Time to lane measures first alignment after packet visibility and can be zero. It is not reaction time. Two failures among the last three finished attempts activate Guided for the next new sector in that world and mode. Attempts never enter the skill likelihood. Download local quest data as JSON, print the practice report or save it as PDF.
+- **Pocket arcade** adds six short games at #arcade. Each first win earns 20 XP. Finished runs appear on the activity calendar. Leaving a board ends that round. Clear practice also clears arcade records.
+- **Offline** support is enabled in production builds on HTTPS or localhost, hosted at the domain root. Allow the first visit to finish caching before going offline. Only built assets are cached. Optional local AI routing requires an available server.
+- **Volunteer feedback** under Progress is an optional six-item usability form for adults. Volunteers can save their ratings and language locally. Nothing is sent automatically. This custom form is not a standardized usability scale.
+
 ## Profiles and progress
 
 Select your portrait in the header to create or switch local profiles. The [explorer editor](studio.png) saves a name, skin tone, hairstyle, hair color, glasses, headwear, jersey color and number per person. The first profile retains any previous Mindloom practice. Profiles are separate local records, accessible to everyone sharing this browser. Each submitted training round earns 10 participation XP and every 100 XP advances a level. A streak can continue through today if you practiced yesterday. These rewards do not affect the Bayesian model.
@@ -19,6 +31,8 @@ Select a colored region on the dashboard to open that domain. Switch to Radar fo
 Progress has a rolling 365-day activity grid and calendar-year views. Select a square or use arrow keys to inspect a day. Each training answer, completed checkpoint and distinct game and mode played that day contributes once. The four-week calendar, streak and weekly rhythm cover training answers only. Historical training and checkpoint dates are preserved. Older quest saves have no timestamps, so daily play tracking begins with this version. The history export covers training trials.
 
 ## Play and personalize
+
+Choose **World map** in Quests to launch any world from the [progress map](map.png). Scarves unlock at 400, 900 and 1,400 XP. Equip them in Profiles to wear them on your card and in games.
 
 Choose **Get started** on Home, or reopen **Guided setup** in Settings. Cheer on your explorer, take a break or catch three stars together. Jersey stars and card colors change at levels 1, 5, 10 and 15. The Focus, Arcade and Spark interfaces are independent of the explorer design.
 
@@ -59,6 +73,11 @@ flowchart LR
   E --> G[Evidence-based coach]
   D --> H[Brain Twin]
   B --> I[Progress]
+  H --> J[Quest settings]
+  J --> K[Six immersive quests]
+  K --> M[Attempt summaries]
+  M --> J
+  M --> I
 ```
 
 - **Measurement.** Sequence recall, target search, changing classification rules, number matching, pattern completion and route ordering each have five levels. A round records its prompt, expected and actual answer, error category, assistance, elapsed time and settings. Time includes thinking, preview and interruptions. It never lowers a score. Speed practice therefore measures matching correctness in the model.
@@ -72,16 +91,27 @@ Run `npm run games` for the scene and physics suite. With the dev server running
 
 Run `npm test` for model, exercise, language and coach checks including 50 generated evidence profiles. These are deterministic tests, not 50 LLM conversations. Run `npm run evaluate` to reproduce [results.json](results.json). With the dev server running, install Playwright Chromium via `npx playwright install chromium` and run `npm run browser`. Set EDGE=1 to use installed Microsoft Edge. The browser script exercises all six domains and checks layout overflow at 375, 768, 1024 and 1440 pixels with enlarged text in all languages. The optional demo script uses the same browser and requires FFmpeg on PATH or FFMPEG set to its executable.
 
-One hundred simulated users each answered 60 trials grouped in threes. Shared uniform ability profiles and response draws, domain-specific slopes, a guessing floor and a lapse ceiling deliberately differ from the estimator. The fixed strategy rotates domains at level 3. The heuristic moves one level after each block based on majority success. The adaptive strategy re-ranks in Balanced mode after each block with no within-session exclusions. MAE is mean absolute error in latent ability units. The raw baseline uses smoothed log odds of accuracy without difficulty adjustment.
+[Evaluation lab screenshot](evaluation.png) · [Reproducible experiment](simulate.mjs) · [Results and confidence intervals](results.json)
 
-| Selection | Raw MAE | Bayesian MAE after 18 | Bayesian MAE after 60 | RMSE after 60 | Within one SD | True success chance 60–85% |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Random | .784 | .828 | .641 | .790 | 56.5% | 27.7% |
-| Fixed | .567 | .758 | .560 | .692 | 57.7% | 38.4% |
-| Heuristic | .705 | .758 | .540 | .682 | 58.7% | 34.1% |
-| Adaptive | .920 | .774 | .578 | .727 | 59.3% | 57.4% |
+Run `npm run evaluate` before building to regenerate the report. The dashboard at #research loads the bundled report on demand. Select a cohort, change metrics, select a strategy to inspect its ten-bin calibration table or download the entire report. The dashboard uses no personal data. Run `npm run insights` with the dev server running for browser checks. Run `npm run build` then `node offline-browser.mjs` to verify the production cache.
 
-Adaptive selection spent the most trials in the challenge band. The heuristic had the lowest final estimation error. Uncertainty coverage suggests a need for calibration. The simulation cannot demonstrate real-world cognitive improvement. No volunteer study or formal accessibility audit has been completed.
+Five seeds × five scenarios × 40 independent learner draws give 1,000 simulated learners. Each strategy receives the same starting abilities and response draws per learner. Across seven strategies, 20 blocks of three answers produce 420,000 simulated responses. The selector re-ranks after each block, with no within-session domain exclusion. The simulator uses a guessing floor of .08, a .06 lapse floor and domain slopes of .85 or 1.2. Starting abilities are uniform on [−2, 2]. Two blocks occur per day. Stable ability stays fixed. Learning adds .055 per block. Returning introduces a 28-day gap and a .65 drop halfway through. Slowing subtracts .05 per block as a fatigue proxy. Variable adds independent uniform shifts of ±1 per block. These are assumptions, not measurements.
+
+| Strategy | In target range | Final mean absolute error | Brier score | Accuracy | Within one SD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fixed | 35.0% | 0.747 | 0.234 | 58.9% | 48.7% |
+| Random | 26.9% | 0.826 | 0.203 | 69.2% | 50.0% |
+| Heuristic | 31.6% | 0.730 | 0.246 | 54.7% | 50.7% |
+| Static | 48.6% | 0.760 | 0.226 | 65.2% | 47.7% |
+| No gain | 51.9% | 0.839 | 0.219 | 67.2% | 51.0% |
+| No target | 30.0% | 0.740 | 0.247 | 53.2% | 50.4% |
+| Adaptive | 48.3% | 0.763 | 0.226 | 65.1% | 51.4% |
+
+Fixed rotates domains at level 3. Random samples a domain and level. Heuristic rotates domains and moves one level after a majority of successes or failures. Static uses the adaptive policy without time discounting. No gain and No target remove one ranking contribution each. The target band is a true success probability of 60–85%. Accuracy thresholds predictions at 50%. Brier scores average squared probability error. ECE weights absolute calibration gaps by bin size. Strategies select different tasks, which affects prediction comparisons. Mean absolute error is measured in latent units over six domains. Intervals are approximate normal 95% intervals on learner averages, with paired differences for the challenge comparison. They describe simulation variability only.
+
+Adaptive exceeded the simple heuristic by 16.7 percentage points in the target band (95% interval 15.7–17.7). The heuristic estimated skill more accurately. Static narrowly beat adaptive on both pooled metrics. Removing information gain raised target coverage at the expense of estimation error. No overall superiority or cognitive improvement follows from these results.
+
+The separate Lighthouse timing experiment uses a synthetic required reading time of 11 − 3 × final memory ability plus uniform noise from −3 to 3 seconds. After adaptive practice, 56.7% fit the selected chart time versus 40.1% with ten seconds fixed. The adaptive policy allowed 11.93 seconds on average. This checks the timing policy only. It does not simulate full game performance. No human study or formal accessibility audit has been completed.
 
 ## Prior work and event contributions
 

@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "description": "Accessible adaptive cognitive practice for ForgeHacks",
   "scripts": {
-    "test": "node --test test.mjs",
+    "test": "node --test test.mjs extensions.test.mjs",
     "dev": "vite --port 5198 --strictPort",
     "build": "vite build",
     "evaluate": "node simulate.mjs",
+    "insights": "node insights-browser.mjs",
     "browser": "node browser.mjs",
     "games": "vitest run src/adventure",
     "adventure": "node adventure-browser.mjs"

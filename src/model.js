@@ -18,10 +18,43 @@ export function update(p, r) {
   if (r.hints) return p
   return norm(p.map((x, i) => x * (r.ok ? probs[r.l][i] : 1 - probs[r.l][i])))
 }
-export function profile(history) {
+const DAY = 86400000
+// A gap increases the chance that old evidence no longer describes today's skill.
+function age(p, gap) {
+  if (!(gap >= DAY)) return p
+  const keep = 2 ** (-gap / (45 * DAY))
+  return p.map((v, i) => keep * v + (1 - keep) * prior[i])
+}
+export function forecast(estimate, level, days = 0) {
+  const p = age(estimate.p, days * DAY)
+  const chance = dot(p, probs[level])
+  const sd = Math.sqrt(
+    dot(
+      p,
+      probs[level].map((v) => (v - chance) ** 2),
+    ),
+  )
+  return {
+    chance,
+    low: Math.max(0, chance - sd),
+    high: Math.min(1, chance + sd),
+  }
+}
+export function profile(history, now = Date.now(), dynamic = true) {
   return domains.map((d) => {
-    const rows = history.filter((r) => r.d === d),
-      p = rows.reduce(update, prior)
+    const rows = history.filter((r) => r.d === d && !r.hints)
+    let p = prior,
+      last,
+      baseline
+    for (const [i, r] of rows.entries()) {
+      if (dynamic) p = age(p, r.time - last)
+      if (i === rows.length - 6) baseline = dot(p, grid)
+      p = update(p, r)
+      last = r.time
+    }
+    const change =
+      rows.length >= 9 ? Math.round((dot(p, grid) - baseline) * 12.5) : null
+    if (dynamic) p = age(p, now - last)
     let mean = dot(p, grid),
       sd = Math.sqrt(
         dot(
@@ -32,7 +65,9 @@ export function profile(history) {
     return {
       d,
       p,
-      n: rows.filter((r) => !r.hints).length,
+      n: rows.length,
+      change,
+      last,
       mean,
       sd,
       score: Math.round(50 + mean * 12.5),
@@ -48,7 +83,7 @@ const weights = [
 export function rank(
   twin,
   history,
-  { mode = 2, fav = -1, target = 0.75 } = {},
+  { mode = 2, fav = -1, target = 0.75, omit = -1 } = {},
 ) {
   return twin
     .flatMap(({ d, p, mean, n }) =>
@@ -64,13 +99,16 @@ export function rank(
           1 - recent / 5,
           +(history.at(-1)?.d === d),
         ]
-        return { d, l, n, chance, gain, utility: dot(weights[mode], factors) }
+        const parts = factors.map((x, i) =>
+          i === omit ? 0 : weights[mode][i] * x,
+        )
+        return { d, l, n, chance, gain, parts, utility: sum(parts) }
       }),
     )
     .sort((a, b) => b.utility - a.utility)
 }
-export function plan(history, settings, count) {
-  const list = rank(profile(history), history, settings)
+export function plan(history, settings, count, now = Date.now()) {
+  const list = rank(profile(history, now), history, settings)
   return list
     .filter((a, i) => list.findIndex((b) => b.d === a.d) === i)
     .slice(0, count)

@@ -42,6 +42,7 @@ export function Portrait({ person, mood, dx = 0, dy = 0 }) {
     glasses,
     number,
     stage = 0,
+    scarf = 0,
   } = avatarDefaults(person)
   const ink = '#28243a'
   return (
@@ -179,6 +180,18 @@ export function Portrait({ person, mood, dx = 0, dy = 0 }) {
         }
         fill={mood === 8 || mood === 1 ? '#dc5d69' : 'none'}
       />
+      {scarf > 0 && scarf <= stage && (
+        <g fill={['', '#f85b70', '#54e3d3', '#ffcb48'][scarf]}>
+          <path d="M60 77L76 80L85 96L77 93L74 99L65 83Z" />
+          <path d="M32 70Q50 79 68 70L70 79Q50 90 30 79Z" />
+          <path
+            d="M36 76Q50 82 64 76"
+            fill="none"
+            stroke="white"
+            strokeWidth="1.3"
+          />
+        </g>
+      )}
       {Array.from({ length: stage }, (_, i) => (
         <path
           key={i}
@@ -315,6 +328,25 @@ export function Studio({ draft, edit, L }) {
             </select>
           </label>
         ))}
+        <label>
+          {L('Scarf', 'Écharpe', 'وشاح')}
+          <select
+            value={v.scarf || 0}
+            onChange={(e) => field('scarf', +e.target.value)}
+          >
+            {[
+              L('None', 'Aucun', 'بدون'),
+              L('Coral', 'Corail', 'مرجاني'),
+              L('Jade', 'Jade', 'يشم'),
+              L('Gold', 'Or', 'ذهبي'),
+            ].map((name, i) => (
+              <option key={i} value={i} disabled={i > (v.stage || 0)}>
+                {name}
+                {i ? ' · ' + [0, 400, 900, 1400][i] + ' XP' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
         <label>
           {L('Glasses', 'Lunettes', 'نظارات')}
           <input

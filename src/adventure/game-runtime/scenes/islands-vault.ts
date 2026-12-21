@@ -405,6 +405,7 @@ function islandsUpdate(
     }
     const cargo = data.cargo[data.selected]
     if (cargo !== entry.cargo) {
+      if (state.metrics) state.metrics.errors++
       voyageDamage(
         state,
         effects,
@@ -442,6 +443,7 @@ function islandsUpdate(
       return effects
     }
     if (station !== data.order[data.step]) {
+      if (state.metrics) state.metrics.errors++
       voyageDamage(
         state,
         effects,
@@ -988,6 +990,7 @@ function vaultUpdate(
     if (held) {
       const rune = runeData(held)
       rune.orientation = mod4(rune.orientation + 1)
+      if (state.metrics) state.metrics.rotations++
       held.rotation = (rune.orientation * Math.PI) / 2
       changed(
         state,

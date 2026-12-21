@@ -37,6 +37,16 @@ import { routeQuestion } from './intent'
 import { profile, plan, rank, accuracy, coachFacts, domains } from './model'
 import { item, check } from './items'
 import { words, locales } from './words'
+import { Outlook, WeekPlan, LabLink, Telemetry } from './Insights.jsx'
+const Arcade = React.lazy(() => import('./Arcade'))
+const Research = React.lazy(() => import('./Research'))
+import { storage, demo } from './demoProfile'
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker
+    .register('/sw.js')
+    .catch((e) => console.warn('Offline cache unavailable', e))
+}
+import { Pilot } from './Pilot'
 import { Journal } from './QuestFit'
 import { Quests, QuestStrip } from './Quests'
 import { Welcome, Friend, Themes } from './Companion'
@@ -46,14 +56,23 @@ import './play.css'
 import { PlayerCard, Heatmap } from './Record'
 const nav = [House, Brain, Layers, Sparkles, ChartNoAxesColumn, Gamepad2],
   icons = [Brain, ScanEye, Shuffle, Zap, Shapes, Waypoints]
-const routes = ['home', 'twin', 'training', 'coach', 'progress', 'quests']
+const routes = [
+  'home',
+  'twin',
+  'training',
+  'coach',
+  'progress',
+  'quests',
+  'research',
+  'arcade',
+]
 const route = () =>
   Math.max(0, routes.indexOf(location.hash.slice(1).split('/')[0]))
 const day = (x) => new Date(x).toDateString()
 function useSaved(key, initial) {
   const [value, set] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem(key)) ?? initial
+      return JSON.parse(storage.getItem(key)) ?? initial
     } catch {
       return initial
     }
@@ -61,7 +80,7 @@ function useSaved(key, initial) {
   const [error, fail] = useState(false)
   useEffect(() => {
     try {
-      localStorage.setItem(key, JSON.stringify(value))
+      storage.setItem(key, JSON.stringify(value))
     } catch {
       fail(true)
     }
@@ -90,7 +109,7 @@ function Workspace({ people, setPeople, person: owner }) {
   const [storageError, fail] = useState(false)
   const [journal, setJournal] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem(storeKey)) || {}
+      return JSON.parse(storage.getItem(storeKey)) || {}
     } catch {
       return {}
     }
@@ -100,7 +119,7 @@ function Workspace({ people, setPeople, person: owner }) {
     const updated = { ...saves.current, [slot]: fn(saves.current[slot]) }
     saves.current = updated
     try {
-      localStorage.setItem(storeKey, JSON.stringify(updated))
+      storage.setItem(storeKey, JSON.stringify(updated))
     } catch {
       fail(true)
     }
@@ -119,6 +138,10 @@ function Workspace({ people, setPeople, person: owner }) {
     fav: -1,
     count: 3,
   })
+  const [arcade, saveArcade, arcadeError] = useSaved(
+    'mindloom.arcade' + suffix,
+    {},
+  )
   const [history, record, error] = useSaved('mindloom.history' + suffix, [])
   const [page, setPage] = useState(route),
     [session, run] = useState(null),
@@ -267,7 +290,8 @@ function Workspace({ people, setPeople, person: owner }) {
   )
   const L = local(s.lang),
     a = activity(history)
-  a.xp += bonus(journal)
+  a.xp +=
+    bonus(journal) + Object.values(arcade).filter((x) => x.wins).length * 20
   a.level = 1 + Math.floor(a.xp / 100)
   const person = { ...owner, stage: growth(a.xp).stage }
   const questsLabel = L('Quests', 'Quêtes', 'المغامرات')
@@ -456,11 +480,13 @@ function Workspace({ people, setPeople, person: owner }) {
   const pages = [
     home,
     <>
+      <Outlook {...{ t, L, next, twin, best, start }} />
       <MapPanel {...mapProps} />
       <PlayerCard
         key={checks.length}
         {...{ person, t, L, a, twin, checks, journal, locale, customize }}
       />
+      <WeekPlan {...{ history, s, locale, L, t, start }} />
       <p>{t(51)}</p>
       <div className="grid">
         {twin.map(({ d, n, score, spread }) => (
@@ -573,12 +599,15 @@ function Workspace({ people, setPeople, person: owner }) {
     </section>,
     <>
       {journey}
-      <Heatmap {...{ t, L, locale, history, checks, journal }} />
+      <Heatmap {...{ t, L, locale, history, checks, journal, arcade }} />
       <PlayerCard
         key={checks.length}
         {...{ person, t, L, a, twin, checks, journal, locale, customize }}
       />
       <Journal {...{ journal, L, t, change }} />
+      <Telemetry {...{ journal, L, locale }} />
+      <LabLink L={L} />
+      <Pilot {...{ t, L, twin, history, checks, journal, locale }} />
       {summary(history)}
       {checksPanel}
       <ProgressPanel {...{ history, t, L, a, locale, start, best }} />
@@ -644,11 +673,12 @@ function Workspace({ people, setPeople, person: owner }) {
               ),
             )
           ) {
+            saveArcade({})
             record([])
             storeChecks([])
             saves.current = {}
             setJournal({})
-            localStorage.removeItem(storeKey)
+            storage.removeItem(storeKey)
           }
         }}
       >
@@ -675,6 +705,12 @@ function Workspace({ people, setPeople, person: owner }) {
         slug,
       }}
     />,
+    <React.Suspense fallback={<p>…</p>}>
+      <Research {...{ L, t }} />
+    </React.Suspense>,
+    <React.Suspense fallback={<p>…</p>}>
+      <Arcade {...{ L, t, twin, person, arcade, saveArcade }} />
+    </React.Suspense>,
   ]
   return (
     <div
@@ -710,7 +746,21 @@ function Workspace({ people, setPeople, person: owner }) {
         </div>
       </header>
       <main>
-        {(error || storageError || checkError) && <p role="alert">{t(91)}</p>}
+        {demo && (
+          <section className="line">
+            <b>
+              {L(
+                'Synthetic demo · resets on reload',
+                'Démo simulée · réinitialisée au rechargement',
+                'عرض افتراضي · يعاد ضبطه عند التحديث',
+              )}
+            </b>
+            <a href="/">{L('Exit demo', 'Quitter', 'خروج')}</a>
+          </section>
+        )}
+        {(error || storageError || checkError || arcadeError) && (
+          <p role="alert">{t(91)}</p>
+        )}
         {session ? (
           session.done ? (
             <section className="game">
@@ -761,7 +811,7 @@ function Workspace({ people, setPeople, person: owner }) {
           )
         ) : (
           <>
-            {page !== 0 && page !== 5 && <h1>{t(page)}</h1>}
+            {page > 0 && page < 5 && <h1>{t(page)}</h1>}
             {pages[page]}
           </>
         )}

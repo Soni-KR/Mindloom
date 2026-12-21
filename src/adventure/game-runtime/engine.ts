@@ -96,7 +96,16 @@ export function stepGame(
 ) {
   if (state.phase !== 'playing') return []
   const frame = clamp(Number.isFinite(dt) ? dt : 0, 0, 1 / 20)
+  const { x, y } = state.player
+  const metrics = (state.metrics ??= {
+    distance: 0,
+    errors: 0,
+    rotations: 0,
+    actions: 0,
+  })
+  if (input.interact || input.secondary || input.command) metrics.actions++
   movePlayer(state, input, frame)
+  metrics.distance += Math.hypot(x - state.player.x, y - state.player.y)
   state.elapsed += frame
   const effects = scene.update(state, input, frame, audience, seed)
   if (state.health <= 0 && state.phase === 'playing') {
@@ -341,6 +350,15 @@ export function restoreGame(
     ) ||
     typeof raw.complete !== 'boolean' ||
     raw.complete !== (raw.phase === 'complete')
+  )
+    return null
+  const metrics = raw.metrics
+  if (
+    metrics !== undefined &&
+    (!record(metrics) ||
+      ['distance', 'errors', 'rotations', 'actions'].some(
+        (k) => !finite(metrics[k]) || metrics[k] < 0,
+      ))
   )
     return null
   const restored = JSON.parse(JSON.stringify(raw)) as GameState

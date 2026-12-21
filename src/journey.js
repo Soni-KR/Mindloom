@@ -68,6 +68,59 @@ export function growth(xp) {
   const stage = thresholds.filter((x) => xp >= x).length - 1
   return { stage, remaining: thresholds[stage + 1] - xp || 0 }
 }
+// One row per attempt. Autosaves replace the active row, even after reload.
+export function attempts(old, state, now) {
+  const rows = (old?.attempts || []).slice()
+  const previous = old?.save?.data
+  const same =
+    previous?.metrics &&
+    previous.elapsed > 0 &&
+    previous.level === state.level &&
+    previous.elapsed <= state.elapsed
+  const last = rows.at(-1)
+  if (!same && last?.outcome === 'open')
+    rows[rows.length - 1] = { ...last, outcome: 'reset' }
+  if (!state.metrics || !state.elapsed) return rows
+  const m = state.metrics,
+    data = state.data
+  const outcome =
+    state.phase === 'failed'
+      ? 'failed'
+      : state.complete || state.phase === 'won'
+        ? 'won'
+        : 'open'
+  const row = {
+    level: state.level,
+    tier: state.tier || 'steady',
+    seconds: Math.round(state.elapsed * 10) / 10,
+    time: same && previous.elapsed === state.elapsed && last ? last.time : now,
+    outcome,
+    actions: m.actions,
+    damage: state.maxHealth - state.health,
+    distance: Math.round(m.distance),
+    energy: Math.round(state.energy),
+    errors: m.errors,
+    rotations: m.rotations,
+    laneMs: data.laneCount ? Math.round(data.laneTotal / data.laneCount) : null,
+    steps: data.step,
+    aids: data.aidCount,
+    missed: data.missed,
+    alarms: data.falseAlarms,
+    delivered: data.delivered,
+    runes: data.collected,
+    shifts: data.shifts,
+    solved: data.solved,
+    rescued: data.rescued?.length,
+  }
+  if (same && last) rows.pop()
+  return [...rows, row].slice(-60)
+}
+export function needsSupport(entry) {
+  const completed = (entry?.attempts || [])
+    .filter((x) => x.outcome === 'failed' || x.outcome === 'won')
+    .slice(-3)
+  return completed.filter((x) => x.outcome === 'failed').length >= 2
+}
 export function questProgress(old, save, audience, now = Date.now()) {
   const daily = { ...old?.daily }
   const previous = old?.save?.data
@@ -88,6 +141,7 @@ export function questProgress(old, save, audience, now = Date.now()) {
   )
   return {
     save,
+    attempts: attempts(old, save.data, now),
     daily,
     lastPlayed: delta > 0 ? now : old?.lastPlayed || 0,
     cleared,

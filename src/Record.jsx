@@ -2,6 +2,7 @@ import React, { useId, useRef, useState, useEffect } from 'react'
 import { Download, CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Portrait } from './Avatar'
 import { domains, accuracy } from './model'
+import { games } from './boards'
 import { quests } from './journey'
 import { dateKey, ledger, season } from './season'
 import './record.css'
@@ -207,10 +208,15 @@ export function PlayerCard({
     </section>
   )
 }
-export function Heatmap({ t, L, locale, history, checks, journal }) {
+export function Heatmap({ t, L, locale, history, checks, journal, arcade }) {
   const [year, setYear] = useState(0),
     [key, select] = useState(dateKey(Date.now()))
-  const days = ledger(history, checks, journal),
+  const days = ledger(history, checks, {
+      ...journal,
+      ...Object.fromEntries(
+        Object.entries(arcade || {}).map(([i, x]) => [games[i] + ':Arcade', x]),
+      ),
+    }),
     cells = season(days, year)
   const now = dateKey(Date.now()),
     first = cells[0].date,
@@ -361,8 +367,9 @@ export function Heatmap({ t, L, locale, history, checks, journal }) {
           })}
           {chosen.games.map(({ slot, seconds }) => (
             <small key={slot}>
-              {quests.find((q) => slot.startsWith(q.domain + ':'))?.name} ·{' '}
-              {slot.split(':')[1]} · {Math.ceil(seconds / 60)} {t(20)}
+              {quests.find((q) => slot.startsWith(q.domain + ':'))?.name ||
+                slot.split(':')[0]}{' '}
+              · {slot.split(':')[1]} · {Math.ceil(seconds / 60)} {t(20)}
             </small>
           ))}
           {chosen.checks.map((rs) => (

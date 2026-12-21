@@ -7,8 +7,17 @@ export type Explorer = Parameters<typeof avatarDefaults>[0]
 export function usePlayerArt(person: Explorer) {
   const source = useRef<SVGSVGElement>(null)
   const art = useRef<PlayerArt | null>(null)
-  const { tone, shirt, hair, hairColor, headgear, glasses, number, stage } =
-    avatarDefaults(person)
+  const {
+    tone,
+    shirt,
+    hair,
+    hairColor,
+    headgear,
+    glasses,
+    number,
+    scarf,
+    stage,
+  } = avatarDefaults(person)
   useEffect(() => {
     const svg = source.current
     if (!svg) return
@@ -29,6 +38,6 @@ export function usePlayerArt(person: Explorer) {
       image.onload = null
       URL.revokeObjectURL(url)
     }
-  }, [tone, shirt, hair, hairColor, headgear, glasses, number, stage])
+  }, [tone, shirt, hair, hairColor, headgear, glasses, number, scarf, stage])
   return { art, source }
 }

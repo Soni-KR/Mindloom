@@ -8,10 +8,11 @@ import {
   Compass,
 } from 'lucide-react'
 import { quests, questProgress } from './journey'
+import { Atlas } from './Atlas'
 import { WorldLandscape } from './adventure/WorldLandscape'
 import { expeditionSeed } from './adventure/expedition-games/types'
 import { Avatar } from './explorer'
-import { challenge } from './adventure/game-runtime/challenge'
+import { nextTier } from './QuestFit'
 import { QuestFit, tierName, levelFor } from './QuestFit'
 const Canvas = lazy(() =>
   import('./adventure/game-runtime/CanvasAdventureGame').then((m) => ({
@@ -32,6 +33,7 @@ export function Quests({
   twin,
   slug,
 }) {
+  const [map, showMap] = useState(false)
   const [retry, reset] = useState(0)
   const generation = useRef(0)
   const audience = s.audience || 'junior',
@@ -93,7 +95,7 @@ export function Quests({
               key={slot + retry}
               person={person}
               lang={s.lang}
-              tier={challenge(twin[chosen.d])}
+              tier={nextTier(entry, twin[chosen.d])}
               tierName={tierName(levelFor(entry, twin[chosen.d]), L)}
               practice={practice}
               practiceLabel={t(2) + ' · ' + t(11 + chosen.d)}
@@ -160,30 +162,55 @@ export function Quests({
           'يقترح ملفك عالمًا ويكيّف كل مرحلة جديدة. تحصل على 30 نقطة لكل مرحلة جديدة و50 لأول إتمام. التدريب المنفصل فقط يغيّر تقديراتك. بعض الرسائل بالإنجليزية.',
         )}
       </p>
-      <div className="worlds">
-        {quests.map((q) => (
-          <button className="world" key={q.domain} onClick={() => play(q)}>
-            <WorldLandscape world={q} />
-            <div>
-              <small>
-                {t(5 + q.d)} · {record(q)?.cleared || 0}/{levels} ·{' '}
-                {tierName(levelFor(record(q), twin[q.d]), L)}{' '}
-                {record(q)?.finished && <Check size={16} />}
-              </small>
-              <h2>{q.name}</h2>
-              <p>{q.description[s.lang]}</p>
-              <span className="line">
-                <strong>{badge(q)} →</strong>
-                {record(q) && (
-                  <small>
-                    {L('Best', 'Record', 'الأفضل')} · {record(q).best}
-                  </small>
-                )}
-              </span>
-            </div>
-          </button>
-        ))}
+      <div className="line" style={{ flexWrap: 'wrap' }}>
+        <a className="link" href="#arcade">
+          <Gamepad2 size={20} />
+          {L(
+            'Pocket arcade · 6 quick games',
+            'Mini-jeux · 6 défis rapides',
+            'ألعاب سريعة · 6 تحديات',
+          )}{' '}
+          <ArrowRight size={16} />
+        </a>
+        <button
+          aria-pressed={map}
+          className="link"
+          onClick={() => showMap(!map)}
+        >
+          <Compass size={18} />
+          {map
+            ? L('List view', 'Liste', 'القائمة')
+            : L('World map', 'Carte des mondes', 'خريطة العوالم')}
+        </button>
       </div>
+      {map ? (
+        <Atlas {...{ L, record, levels, play, next }} />
+      ) : (
+        <div className="worlds">
+          {quests.map((q) => (
+            <button className="world" key={q.domain} onClick={() => play(q)}>
+              <WorldLandscape world={q} />
+              <div>
+                <small>
+                  {t(5 + q.d)} · {record(q)?.cleared || 0}/{levels} ·{' '}
+                  {tierName(levelFor(record(q), twin[q.d]), L)}{' '}
+                  {record(q)?.finished && <Check size={16} />}
+                </small>
+                <h2>{q.name}</h2>
+                <p>{q.description[s.lang]}</p>
+                <span className="line">
+                  <strong>{badge(q)} →</strong>
+                  {record(q) && (
+                    <small>
+                      {L('Best', 'Record', 'الأفضل')} · {record(q).best}
+                    </small>
+                  )}
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
     </>
   )
 }

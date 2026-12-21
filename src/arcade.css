@@ -1,0 +1,96 @@
+.arc > .link {
+  margin-bottom: 1rem;
+}
+.arc-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 1rem;
+}
+.arc-list button {
+  border: 1px solid var(--line);
+  background: var(--card);
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  padding: 1.4rem;
+  text-align: start;
+  border-radius: 22px;
+  font-weight: 500;
+}
+.arc-list button:hover {
+  border-color: var(--purple);
+}
+.arc-list strong {
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+.arc-list b {
+  color: var(--purple);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+.arc section {
+  max-width: 590px;
+  margin: auto;
+}
+.arc-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.6rem;
+}
+.arc-info .avatar {
+  width: 68px;
+}
+.arc section .primary {
+  margin: 1.5rem auto;
+}
+.matrix {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 1rem auto;
+  gap: 0.4rem;
+  max-width: 390px;
+}
+.matrix button {
+  background: var(--wash);
+  font-size: clamp(1rem, 6vw, 2rem);
+  aspect-ratio: 1;
+  justify-content: center;
+  min-width: 0;
+  padding: 0;
+  border: 2px solid transparent;
+}
+.matrix button:hover {
+  border-color: var(--purple);
+}
+.matrix .lit {
+  background: var(--purple);
+  color: white;
+  opacity: 1;
+}
+.matrix .avatar {
+  width: 80%;
+  height: auto;
+}
+.cue {
+  justify-content: center;
+}
+.cue b {
+  font-size: 3rem;
+}
+.arc-list button .badge {
+  margin-bottom: 0.5rem;
+}
+.arc section > .line {
+  flex-wrap: wrap;
+}
+.arc section > .line button {
+  color: var(--purple);
+}
+.arc-list button b {
+  font-size: 0.9rem;
+}

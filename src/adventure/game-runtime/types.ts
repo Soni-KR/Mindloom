@@ -52,6 +52,12 @@ export interface GamePlayer extends Vec2 {
 }
 export interface GameState {
   tier?: import('./challenge').Tier
+  metrics?: {
+    distance: number
+    errors: number
+    rotations: number
+    actions: number
+  }
   runtime: 'canvas-v1'
   complete: boolean
   domain: CognitiveDomain

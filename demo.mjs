@@ -148,11 +148,34 @@ try {
   }
   await frame(3, 'Every response stays in this browser.')
   await click('Brain Twin')
+  await p.locator('.intel select').first().selectOption('0')
   await frame(
     6,
     'The Bayesian model estimates performance and uncertainty. Untested domains stay blank.',
   )
+  await p.locator('.intel input[type=range]').fill('38')
+  await frame(
+    5,
+    'Explore a longer break. The model gives older evidence less weight and shows the uncertainty.',
+  )
+  await p.locator('a[href="#research"]').first().click()
+  await p.locator('.barrow').first().waitFor()
+  await frame(
+    7,
+    'In simulation, 48.3% of adaptive trials hit the target challenge range, versus 31.6% with a simple rule.',
+  )
+  await p.locator('.lab select').last().selectOption('mae')
+  await frame(
+    6,
+    'The simple rule still estimated skill more accurately. Testing with real volunteers comes next.',
+  )
+  await nav(1)
   await click('Radar')
+  await p
+    .locator('button')
+    .filter({ hasText: 'Radar' })
+    .first()
+    .evaluate((e) => e.scrollIntoView({ block: 'start' }))
   await frame(
     5,
     'The dot shows your estimate. The shaded segment shows uncertainty for that skill.',
@@ -190,11 +213,23 @@ try {
     5,
     'Every explorer has a player card with six skill estimates and a separate checkpoint view.',
   )
-  await p.locator('summary').first().click()
+  await p.locator('.runs').scrollIntoViewIfNeeded()
+  await frame(
+    5,
+    'Each world tracks attempts locally. Repeated failures unlock support without changing practice scores.',
+  )
+  await p.locator('details:not(.pilot details) summary').last().click()
   await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await frame(
     5,
     'Review the session, including difficulty and timing. These are practice estimates, not clinical scores.',
+  )
+  await nav(5)
+  await p.locator('a[href="#arcade"]').click()
+  await p.locator('.arc-list').waitFor()
+  await frame(
+    5,
+    'Six quick games provide shorter challenges alongside the immersive quests.',
   )
   await nav(0)
   await frame(

@@ -77,7 +77,7 @@ export function People({ people, person, setPeople, t, L }) {
             <button
               key={p.id}
               aria-pressed={p.id === person.id}
-              onClick={() => (p.id === person.id ? edit(p) : select(p))}
+              onClick={() => (p.id === person.id ? edit(person) : select(p))}
             >
               <Avatar person={p} />
               {p.name}

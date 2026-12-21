@@ -1,7 +1,7 @@
 import React from 'react'
 import { Brain, ChevronRight, Map } from 'lucide-react'
 import { challenge, tuning } from './adventure/game-runtime/challenge'
-import { quests } from './journey'
+import { quests, needsSupport } from './journey'
 export function tierName(tier, L) {
   return {
     guided: L('Guided', 'Guidé', 'موجّه'),
@@ -9,8 +9,13 @@ export function tierName(tier, L) {
     stretch: L('Stretch', 'Avancé', 'متقدم'),
   }[tier]
 }
+export function nextTier(entry, estimate) {
+  return needsSupport(entry) ? 'guided' : challenge(estimate)
+}
 export function levelFor(entry, estimate) {
-  return entry?.save ? (entry.save.data.tier ?? 'steady') : challenge(estimate)
+  return entry?.save
+    ? (entry.save.data.tier ?? 'steady')
+    : nextTier(entry, estimate)
 }
 function effect(d, tier, L) {
   const { seconds, pace, cost, hearts } = tuning[tier]
@@ -53,7 +58,7 @@ function effect(d, tier, L) {
 }
 export function QuestFit({ entry, estimate, t, L }) {
   const tier = levelFor(entry, estimate),
-    upcoming = challenge(estimate)
+    upcoming = nextTier(entry, estimate)
   const { n, score, spread, d } = estimate
   return (
     <details className="fit">
@@ -76,17 +81,23 @@ export function QuestFit({ entry, estimate, t, L }) {
           {t(5 + d)} · {n ? score + ' ± ' + spread : t(52)}
         </b>
         <p>
-          {n < 3 || estimate.sd > 0.88
+          {needsSupport(entry)
             ? L(
-                'Limited evidence. New sectors start with more support.',
-                'Peu de données. Les nouveaux secteurs offrent plus d’aide.',
-                'البيانات محدودة. تبدأ المراحل الجديدة بدعم أكبر.',
+                'Two recent failed attempts unlock extra support for the next sector.',
+                'Deux échecs récents activent une aide supplémentaire au prochain secteur.',
+                'محاولتان غير ناجحتين تمنحانك دعماً إضافياً في المرحلة التالية.',
               )
-            : L(
-                'Your practice estimate and its uncertainty set the next challenge.',
-                'Votre estimation et son incertitude déterminent le prochain défi.',
-                'تحدّد نتائج التدريب ودرجة عدم اليقين التحدي التالي.',
-              )}
+            : n < 3 || estimate.sd > 0.88
+              ? L(
+                  'Limited evidence. New sectors start with more support.',
+                  'Peu de données. Les nouveaux secteurs offrent plus d’aide.',
+                  'البيانات محدودة. تبدأ المراحل الجديدة بدعم أكبر.',
+                )
+              : L(
+                  'Your practice estimate and its uncertainty set the next challenge.',
+                  'Votre estimation et son incertitude déterminent le prochain défi.',
+                  'تحدّد نتائج التدريب ودرجة عدم اليقين التحدي التالي.',
+                )}
         </p>
         <small>
           {L('New sectors', 'Nouveaux secteurs', 'المراحل الجديدة')} ·{' '}

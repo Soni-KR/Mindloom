@@ -14,13 +14,17 @@ Six exercises collect evidence about performance at different difficulty levels.
 
 Players take their customized explorer into all six games. Each new sector uses the matching Brain Twin estimate and its uncertainty to adjust mechanics such as chart time, convoy speed or lantern use. Players can inspect the recommendation, practice the skill and resume from their quest journal. Saved sectors keep their rules. Only controlled practice changes the estimates. The game difficulty thresholds are experimental.
 
+**Access and impact**
+
+A learner sharing a device can choose a local profile, follow a seven-day practice plan, play six short arcade games or explore six longer quests. The production build supports repeat visits offline. A forecast shows the effect of a practice gap, and recent game failures can activate extra support without changing skill estimates. Progress reports can be printed. The optional feedback form saves ratings locally.
+
 **What we learned**
 
-In a synthetic comparison, the adaptive strategy kept 57.4% of trials in our target challenge band. A simpler heuristic achieved lower estimation error. We need real participant feedback and item calibration before drawing conclusions about impact. Mindloom is a practice tool without diagnostic claims.
+Across 1,000 synthetic learners and seven strategies, 48.3% of adaptive trials fell inside the target difficulty range versus 31.6% with a simple rule. The simple rule estimated skill more accurately. Time discounting did not beat the static adaptive model overall. The evaluation dashboard shows calibration, uncertainty and five simulated scenarios. These simulations do not establish benefits for real learners. Volunteer feedback and calibration are next.
 
 **Prior work disclosure**
 
-We built on the AI4Brain concept, six domains and four small exercise helpers for sequences, targets, rules and patterns. We also reused the six-region brain artwork, radar geometry and earlier explorer and player-card concepts. We adapted these into personalized human avatars, downloadable six-stat cards and an interactive annual activity calendar. The six playable worlds, Canvas engine, landscape and terrain artwork, and game tests originated in AI4Brain. We integrated them with the new recommender, profile-specific saves, companion customization, one-time sector XP, onboarding, themes and independent checkpoints. During ForgeHacks we created the standalone Mindloom application, new exercise variants, Bayesian model, adaptive ranking, multilingual dashboard, evidence-based coach, local storage, simulator and demonstration. Codex assisted with development and testing.
+We built on the AI4Brain concept, six domains and four small exercise helpers for sequences, targets, rules and patterns. We also reused the six-region brain artwork, radar geometry and earlier explorer and player-card concepts. We adapted these into personalized human avatars, downloadable six-stat cards and an interactive annual activity calendar. The six playable worlds, Canvas engine, landscape and terrain artwork, and game tests originated in AI4Brain. We integrated them with the new recommender, profile-specific saves, companion customization, one-time sector XP, onboarding, themes and independent checkpoints. During ForgeHacks we created the standalone Mindloom application, new exercise variants, Bayesian model, adaptive ranking, multilingual dashboard, evidence-based coach, local storage, time-aware forecasts, gameplay telemetry, six new arcade games, offline support, evaluation dashboard, multi-seed simulator and demonstration. Codex assisted with development and testing.
 
 **Submission checklist for the team**
 

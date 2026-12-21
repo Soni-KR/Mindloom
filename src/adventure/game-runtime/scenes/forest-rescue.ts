@@ -232,12 +232,13 @@ export const forestScene: AdventureScene = {
       const target = nearest(state, undefined, 105)
       if (target?.kind === 'rune') {
         const order = Number(target.data?.order)
-        if (order !== data.collected)
+        if (order !== data.collected) {
+          if (state.metrics) state.metrics.errors++
           changed(
             state,
             `This rune is still sleeping. Link rune ${data.collected + 1} first.`,
           )
-        else {
+        } else {
           target.active = false
           data.collected++
           state.score += 100
