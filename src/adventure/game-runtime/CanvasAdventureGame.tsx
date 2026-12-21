@@ -86,6 +86,7 @@ export function CanvasAdventureGame(
     tier: Tier
     practice: () => void
     practiceLabel: string
+    pilot?: boolean
     tierName: string
   },
 ) {
@@ -615,11 +616,11 @@ export function CanvasAdventureGame(
         <div className="cg-statusbar">
           <div className="cg-objective">
             <span>{tr('MISSION OBJECTIVE')}</span>
-            <strong>{hud.objective}</strong>
+            <strong dir="auto">{tr(hud.objective)}</strong>
           </div>
           <div
             className="cg-health"
-            aria-label={`Integrity ${Math.max(0, hud.health)} of ${hud.maxHealth}`}
+            aria-label={`${tr('INTEGRITY')} ${Math.max(0, hud.health)} / ${hud.maxHealth}`}
           >
             <span>{tr('INTEGRITY')}</span>
             <div>
@@ -635,7 +636,8 @@ export function CanvasAdventureGame(
           ref={canvas}
           tabIndex={0}
           role="application"
-          aria-label={`${scene.title} game world. ${scene.controls}`}
+          data-lang={props.lang}
+          aria-label={`${scene.title}. ${instructions || scene.controls}`}
           onPointerDown={pointer}
           data-tier={world.current.tier ?? 'steady'}
           data-phase={!started ? 'title' : hud.phase}
@@ -689,17 +691,21 @@ export function CanvasAdventureGame(
                       ? 'WASD · E · Q · Esc'
                       : scene.subtitle
                     : hud.phase === 'won'
-                      ? hud.message
+                      ? tr(hud.message)
                       : hud.phase === 'failed'
-                        ? hud.message
+                        ? tr(hud.message)
                         : hud.phase === 'complete'
-                          ? props.lang === 1
-                            ? 'Tous les secteurs sont terminés. Votre progression est enregistrée.'
-                            : props.lang === 2
-                              ? 'اكتملت جميع المراحل وحُفظ تقدمك.'
-                              : `All ${levels} sectors cleared. Your expedition is saved. Choose the matching practice exercise when you are ready.`
+                          ? props.pilot
+                            ? tr('Temporary pilot session')
+                            : props.lang === 1
+                              ? 'Tous les secteurs sont terminés. Votre progression est enregistrée.'
+                              : props.lang === 2
+                                ? 'اكتملت جميع المراحل وحُفظ تقدمك.'
+                                : `All ${levels} sectors cleared. Your expedition is saved. Choose the matching practice exercise when you are ready.`
                           : tr(
-                              'Your position and objectives are saved. Resume when you are ready.',
+                              props.pilot
+                                ? 'Temporary pilot session'
+                                : 'Your position and objectives are saved. Resume when you are ready.',
                             )}
               </p>
               {(!started || help) && (
@@ -789,8 +795,8 @@ export function CanvasAdventureGame(
         </aside>
       )}
       {started && (
-        <div className="cg-world-message" role="status" lang="en">
-          {hud.message}
+        <div className="cg-world-message" role="status" dir="auto">
+          {tr(hud.message)}
         </div>
       )}
       <div className="cg-bottom-hud">
@@ -798,7 +804,9 @@ export function CanvasAdventureGame(
           {hud.stats.map((stat) => (
             <div key={tr(stat.label)}>
               <small>{tr(stat.label)}</small>
-              <strong>{stat.value}</strong>
+              <strong>
+                {typeof stat.value === 'string' ? tr(stat.value) : stat.value}
+              </strong>
             </div>
           ))}
           <div>
@@ -810,7 +818,7 @@ export function CanvasAdventureGame(
           <span className="cg-nearby">
             {hud.nearby ? (
               <>
-                <kbd>E</kbd> {hud.nearby}
+                <kbd>E</kbd> {tr(hud.nearby)}
               </>
             ) : (
               <>
@@ -860,7 +868,9 @@ export function CanvasAdventureGame(
       </div>
       <p className="cg-caption">
         {tr(
-          'Adventure progress is saved on this device. Separate controlled tasks provide Brain Twin evidence.',
+          props.pilot
+            ? 'Temporary pilot session'
+            : 'Adventure progress is saved on this device. Separate controlled tasks provide Brain Twin evidence.',
         )}
       </p>
     </section>

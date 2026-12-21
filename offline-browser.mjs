@@ -23,6 +23,13 @@ try {
     await p.reload()
     await expect(p.locator(sel).first()).toBeVisible()
   }
+  for (const [path, sel] of [
+    ['?study=1', '.study form'],
+    ['?review=1', 'input[type=file]'],
+  ]) {
+    await p.goto('http://127.0.0.1:4298/' + path)
+    await expect(p.locator(sel)).toBeVisible()
+  }
   console.log(
     'Production service worker loaded research, arcade, canvas and forecasts offline',
   )

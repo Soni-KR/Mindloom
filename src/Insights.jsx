@@ -23,7 +23,7 @@ export function LabLink({ L }) {
     </a>
   )
 }
-export function Outlook({ t, L, next, twin, best, start }) {
+export function Outlook({ t, L, next, twin, best, start, onExplore }) {
   const [domain, choose] = useState(next.d)
   const [gap, wait] = useState(7)
   const x = twin[domain],
@@ -42,9 +42,9 @@ export function Outlook({ t, L, next, twin, best, start }) {
       <div className="line">
         <span className="eyebrow">
           <ChartNoAxesCombined size={18} />
-          Brain Twin 2.0
+          Brain Twin 2.1
         </span>
-        <LabLink L={L} />
+        {!onExplore && <LabLink L={L} />}
       </div>
       <div className="split">
         <div>
@@ -90,14 +90,17 @@ export function Outlook({ t, L, next, twin, best, start }) {
                   min="0"
                   max="60"
                   value={gap}
-                  onChange={(e) => wait(+e.target.value)}
+                  onChange={(e) => {
+                    wait(+e.target.value)
+                    onExplore?.()
+                  }}
                 />
               </label>
               <small>
                 {L(
-                  'Estimated chance of a correct answer, ±1 model SD. After a break, estimates move toward the starting distribution.',
-                  'Chance de réussite estimée, ±1 écart type. Après une pause, le modèle revient vers la distribution initiale.',
-                  'احتمال الإجابة الصحيحة ± انحراف معياري واحد. بعد الانقطاع يعود التقدير تدريجياً إلى التوزيع الأولي.',
+                  'Experimental forecast calibrated on simulations. The band transforms ±1 model SD. After a break, estimates move toward the starting distribution.',
+                  'Prévision expérimentale calibrée sur simulations. La plage transforme ±1 écart type. Après une pause, le modèle revient vers la distribution initiale.',
+                  'توقع تجريبي بمعايرة المحاكاة. النطاق تحويل لانحراف معياري واحد. بعد الانقطاع يعود التقدير تدريجياً إلى التوزيع الأولي.',
                 )}
               </small>
               {x.change !== null && (
@@ -124,9 +127,11 @@ export function Outlook({ t, L, next, twin, best, start }) {
               )}
             </p>
           )}
-          <button className="link" onClick={() => start(a)}>
-            {t(11 + domain)} <ArrowRight size={16} />
-          </button>
+          {start && (
+            <button className="link" onClick={() => start(a)}>
+              {t(11 + domain)} <ArrowRight size={16} />
+            </button>
+          )}
         </div>
         <div>
           <h2>

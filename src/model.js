@@ -1,3 +1,5 @@
+import weights from './weights.js'
+import { adjust, contextFor } from './calibration.js'
 export const domains = [0, 1, 2, 3, 4, 5],
   levels = [0, 1, 2, 3, 4]
 const grid = Array.from({ length: 81 }, (_, i) => (i - 40) / 10)
@@ -27,17 +29,21 @@ function age(p, gap) {
 }
 export function forecast(estimate, level, days = 0) {
   const p = age(estimate.p, days * DAY)
-  const chance = dot(p, probs[level])
+  const raw = dot(p, probs[level])
+  const scale = (v) =>
+    adjust(v, level, estimate.n, estimate.context || 0, weights)
+  const chance = scale(raw)
   const sd = Math.sqrt(
     dot(
       p,
-      probs[level].map((v) => (v - chance) ** 2),
+      probs[level].map((v) => (v - raw) ** 2),
     ),
   )
   return {
     chance,
-    low: Math.max(0, chance - sd),
-    high: Math.min(1, chance + sd),
+    raw,
+    low: scale(Math.max(0.000001, raw - sd)),
+    high: scale(Math.min(0.999999, raw + sd)),
   }
 }
 export function profile(history, now = Date.now(), dynamic = true) {
@@ -67,6 +73,7 @@ export function profile(history, now = Date.now(), dynamic = true) {
       p,
       n: rows.length,
       change,
+      context: contextFor(history, d),
       last,
       mean,
       sd,
@@ -75,7 +82,7 @@ export function profile(history, now = Date.now(), dynamic = true) {
     }
   })
 }
-const weights = [
+const rankWeights = [
   [50, 20, 10, 5, 10, -5],
   [10, 35, 30, 10, 10, -5],
   [25, 25, 25, 10, 10, -5],
@@ -83,13 +90,14 @@ const weights = [
 export function rank(
   twin,
   history,
-  { mode = 2, fav = -1, target = 0.75, omit = -1 } = {},
+  { mode = 2, fav = -1, target = 0.75, omit = -1, legacy = false } = {},
 ) {
   return twin
-    .flatMap(({ d, p, mean, n }) =>
+    .flatMap(({ d, p, mean, n, context = 0 }) =>
       levels.map((l) => {
-        const chance = dot(p, probs[l]),
-          gain = Math.max(0, H(chance) - dot(p, ent[l]))
+        const raw = dot(p, probs[l]),
+          chance = legacy ? raw : adjust(raw, l, n, context, weights),
+          gain = Math.max(0, H(raw) - dot(p, ent[l]))
         const recent = history.slice(-5).filter((r) => r.d === d).length
         const factors = [
           Math.min(1, gain / 0.15),
@@ -100,7 +108,7 @@ export function rank(
           +(history.at(-1)?.d === d),
         ]
         const parts = factors.map((x, i) =>
-          i === omit ? 0 : weights[mode][i] * x,
+          i === omit ? 0 : rankWeights[mode][i] * x,
         )
         return { d, l, n, chance, gain, parts, utility: sum(parts) }
       }),

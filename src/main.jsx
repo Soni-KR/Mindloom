@@ -34,7 +34,16 @@ import {
   local,
 } from './explorer'
 import { routeQuestion } from './intent'
-import { profile, plan, rank, accuracy, coachFacts, domains } from './model'
+import { version } from './calibration'
+import {
+  profile,
+  plan,
+  rank,
+  accuracy,
+  coachFacts,
+  domains,
+  forecast,
+} from './model'
 import { item, check } from './items'
 import { words, locales } from './words'
 import { Outlook, WeekPlan, LabLink, Telemetry } from './Insights.jsx'
@@ -95,7 +104,24 @@ function Badge({ d }) {
     </span>
   )
 }
+const Review = React.lazy(() => import('./Review'))
+const Study = React.lazy(() => import('./Study'))
 function App() {
+  if (new URLSearchParams(location.search).get('study') === '1')
+    return (
+      <React.Suspense fallback={<p>…</p>}>
+        <Study Game={Game} />
+      </React.Suspense>
+    )
+  if (new URLSearchParams(location.search).get('review') === '1')
+    return (
+      <React.Suspense fallback={<p>…</p>}>
+        <Review />
+      </React.Suspense>
+    )
+  return <Profiles />
+}
+function Profiles() {
   const [people, setPeople] = useSaved('mindloom.people', {
     active: 'first',
     list: [{ id: 'first', name: 'Explorer' }],
@@ -795,6 +821,11 @@ function Workspace({ people, setPeople, person: owner }) {
             <Game
               key={[session.id, session.index, session.turn].join('-')}
               {...{ session, t, advance, checkTitle }}
+              prediction={
+                session.checkpoint
+                  ? null
+                  : forecast(twin[session.a.d], session.a.l)
+              }
               exit={() => run(null)}
               submit={(r) =>
                 session.checkpoint
@@ -930,7 +961,8 @@ function Ask({ t, ask, topic }) {
     </form>
   )
 }
-function Game({ session, t, submit, advance, exit, checkTitle }) {
+function Game({ session, t, submit, advance, exit, checkTitle, prediction }) {
+  const [before] = useState(prediction)
   const { a, turn, index, total } = session,
     { d, l } = a
   const [q] = useState(() => item(a, turn)),
@@ -965,6 +997,9 @@ function Game({ session, t, submit, advance, exit, checkTitle }) {
     const ok = check(q, v)
     set(ok)
     submit({
+      ...(before && !hint
+        ? { prediction: { version, raw: before.raw, chance: before.chance } }
+        : {}),
       d,
       l,
       ok,

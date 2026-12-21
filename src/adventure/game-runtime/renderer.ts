@@ -1,3 +1,4 @@
+import { canvasLabel } from './language'
 import type {
   AdventureScene,
   GameEffect,
@@ -732,7 +733,7 @@ export function drawGameMap(
   ctx.font = '600 9px Inter, sans-serif'
   ctx.textAlign = 'left'
   ctx.fillStyle = '#b2c8de'
-  ctx.fillText('WORLD MAP', x, y - 11)
+  ctx.fillText(canvasLabel(ctx, 'WORLD MAP'), x, y - 11)
   ctx.beginPath()
   ctx.rect(x, y, width, height)
   ctx.clip()
@@ -883,7 +884,7 @@ export function renderGame(
     )
       y = state.player.y - 52
     ctx.font = '600 12px Inter, sans-serif'
-    const text = entity.label.slice(0, 46),
+    const text = canvasLabel(ctx, entity.label).slice(0, 46),
       w = ctx.measureText(text).width + 20
     round(ctx, entity.x - w / 2, y - 15, w, 23, 7, '#09162fe6')
     ctx.textAlign = 'center'
@@ -896,7 +897,7 @@ export function renderGame(
     if (p.text) {
       ctx.font = 'bold 15px Inter,sans-serif'
       ctx.textAlign = 'center'
-      ctx.fillText(p.text, p.x, p.y)
+      ctx.fillText(canvasLabel(ctx, p.text), p.x, p.y)
     } else {
       ctx.beginPath()
       ctx.arc(p.x, p.y, 2.8, 0, TAU)

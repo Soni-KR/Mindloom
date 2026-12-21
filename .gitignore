@@ -5,3 +5,7 @@ dist/
 test-results/
 *.webm
 .demo-tools/
+study-data/
+mindloom-pilot-*.json
+mindloom-feedback*.json
+release/

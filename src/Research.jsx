@@ -1,11 +1,14 @@
 import React, { useState } from 'react'
 import { ArrowLeft, Download, FlaskConical } from 'lucide-react'
 import report from '../results.json'
+import audit from '../calibration.json'
+import { Scores } from './Review'
 import { download } from './learning'
 const pct = (n) => (100 * n).toFixed(1) + '%'
 const dec = (n) => n.toFixed(3)
 const interval = (a, format = pct) => format(a[1]) + ' – ' + format(a[2])
 export default function Research({ L, t }) {
+  const [slice, setSlice] = useState('all')
   const [group, filter] = useState('All'),
     [metric, measure] = useState('band'),
     [selected, select] = useState('Adaptive')
@@ -57,12 +60,84 @@ export default function Research({ L, t }) {
       <section className="labhead">
         <div className="eyebrow">
           <FlaskConical size={18} />
-          {L('Simulation only', 'Simulation uniquement', 'محاكاة فقط')} ·{' '}
-          {report.seeds.length} {L('seeds', 'graines', 'بذور')}
+          {L('Held-out simulation', 'Simulation indépendante', 'محاكاة مستقلة')}
         </div>
         <h1>
           {L('Evaluation lab', 'Laboratoire d’évaluation', 'مختبر التقييم')}
         </h1>
+        <div className="line">
+          <a className="link" href="/?study=1">
+            {L('Volunteer pilot', 'Étude pilote', 'دراسة المتطوعين')} →
+          </a>
+          <a className="link" href="/?review=1">
+            {L('Review pilot files', 'Analyser les fichiers', 'تحليل الملفات')}{' '}
+            →
+          </a>
+        </div>
+      </section>
+      <section className="audit">
+        <h2>
+          {L(
+            'How reliable are the forecasts?',
+            'Les prévisions sont-elles fiables ?',
+            'ما مدى موثوقية التوقعات؟',
+          )}
+        </h2>
+        <p>
+          {L(
+            'Trained on 600 synthetic learners and tested on 1,000 others. Both versions predicted the same answers before observing them. Human performance remains unverified.',
+            'Entraînement sur 600 élèves simulés et test sur 1 000 autres. Les modèles prédisent les mêmes réponses avant observation. Aucune validation humaine.',
+            'تدريب على 600 متعلم افتراضي واختبار على 1000 آخرين. توقع النموذجان الإجابات نفسها قبل رؤيتها. لم تُختبر النتائج على البشر.',
+          )}
+        </p>
+        <div className="options" style={{ flexWrap: 'wrap' }}>
+          {['all', 'cold', 'repeat'].map((k, i) => (
+            <button
+              key={k}
+              aria-pressed={k === slice}
+              onClick={() => setSlice(k)}
+            >
+              {
+                [
+                  L('All', 'Tous', 'الكل'),
+                  L(
+                    'First per skill',
+                    'Première par compétence',
+                    'الأولى لكل مهارة',
+                  ),
+                  L('Later answers', 'Réponses suivantes', 'الإجابات اللاحقة'),
+                ][i]
+              }
+            </button>
+          ))}
+        </div>
+        <Scores L={L} result={audit[slice]} />
+        <p>
+          {L(
+            'Lower Brier means smaller probability errors. ECE compares predictions and observed rates in ten bins. Accuracy uses a 50% cutoff.',
+            'Un Brier faible indique des prévisions plus proches. ECE compare les fréquences dans dix groupes. Seuil de décision de 50 %.',
+            'انخفاض براير يعني خطأ أقل. يقارن ECE التوقعات والنتائج ضمن عشر فئات. عتبة التصنيف 50٪.',
+          )}
+        </p>
+        <button className="link" onClick={() => download(audit, 'calibration')}>
+          <Download size={16} />
+          {audit[slice].raw.n}{' '}
+          {L('paired answers', 'réponses appariées', 'إجابة مقترنة')} · JSON
+        </button>
+      </section>
+      <section className="labhead">
+        <div className="eyebrow">
+          <FlaskConical size={18} />
+          {L('Simulation only', 'Simulation uniquement', 'محاكاة فقط')} ·{' '}
+          {report.seeds.length} {L('seeds', 'graines', 'بذور')}
+        </div>
+        <h2>
+          {L(
+            'Exercise selection · version 2.0',
+            'Sélection · version 2.0',
+            'اختيار التمرين · الإصدار 2.0',
+          )}
+        </h2>
         <div className="line">
           <span>
             {active.n}{' '}

@@ -40,7 +40,7 @@ try {
   await p.locator('.barrow').first().click()
   await expect(p.locator('.lab .split h2').first()).toContainText('Fixed')
   const result = p.waitForEvent('download')
-  await p.locator('.lab button.link').click()
+  await p.locator('.lab > .line button.link').click()
   expect((await result).suggestedFilename()).toBe('mindloom-evaluation.json')
   await p.goto('http://localhost:5198/#quests')
   await p.getByRole('button', { name: 'World map', exact: true }).click()
@@ -66,7 +66,7 @@ try {
   }
   await p.goto('http://localhost:5198/#progress')
   await expect(p.locator('.dayline')).toContainText('Shadow Watch')
-  await p.locator('.pilot summary').click()
+  await p.locator('.pilot summary').last().click()
   for (const input of await p.locator('.pilot select').all())
     await input.selectOption('4')
   const fb = p.waitForEvent('download')

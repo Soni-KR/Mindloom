@@ -1,3 +1,4 @@
+import { canvasLabel } from '../language'
 import { settings } from '../challenge'
 import type { Audience } from '../../audience-policy'
 import {
@@ -556,27 +557,34 @@ function islandsDraw(ctx: CanvasRenderingContext2D, state: GameState) {
     panel(ctx, x, y, 400, height)
     ctx.fillStyle = '#d7efff'
     ctx.font = 'bold 18px sans-serif'
+    const label = (key: string) => canvasLabel(ctx, key)
     ctx.fillText(
-      data.mode === 'cargo'
-        ? 'HARBOR DISPATCH'
-        : data.mode === 'diary'
-          ? 'THE STORM DIARY'
-          : 'BLACKOUT CIRCUIT',
+      label(
+        data.mode === 'cargo'
+          ? 'HARBOR DISPATCH'
+          : data.mode === 'diary'
+            ? 'THE STORM DIARY'
+            : 'BLACKOUT CIRCUIT',
+      ),
       x + 18,
       y + 30,
     )
     ctx.font = '14px sans-serif'
     ctx.fillStyle = '#a9c9dc'
-    ctx.fillText('Remember this before leaving the harbor', x + 18, y + 54)
+    ctx.fillText(
+      label('Remember this before leaving the harbor'),
+      x + 18,
+      y + 54,
+    )
     ctx.font = '18px sans-serif'
     data.order.forEach((station, i) => {
       ctx.fillStyle = STATIONS[station].color
       const entry = data.manifest.find((item) => item.station === station)
       const line =
         data.mode === 'cargo'
-          ? `${STATIONS[station].name}  —  ${CARGO[entry?.cargo ?? 0]}`
+          ? `${STATIONS[station].name}  —  ${label(CARGO[entry?.cargo ?? 0])}`
           : data.mode === 'diary'
-            ? `${i + 1}. ${STATIONS[station].name}: ${EVENTS[i]}`
+            ? `${i + 1}. ${STATIONS[station].name}: ${label(EVENTS[i])}`
             : `${i + 1}. ${STATIONS[station].name} beacon`
       ctx.fillText(line, x + 18, y + 84 + i * 30, 364)
     })

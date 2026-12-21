@@ -10,12 +10,20 @@ Mindloom helps people with limited time, connectivity or access to paid tools pr
 
 [Skill radar](radar.png) · [Progress dashboard](progress.png) · Screenshots with activity show automated test sessions.
 
-## Brain Twin 2.0
+## Brain Twin 2.1
+
+[Participant flow](http://localhost:5198/?study=1) · [Local file review](http://localhost:5198/?review=1) · [Facilitator guide](pilot-kit/START-HERE.md) · [Calibration report](calibration.json)
+
+The volunteer pilot runs in a separate in-memory session. Its two 18-question passes, forecast task, optional harbor game and ratings take about 15–20 minutes. The volunteer decides whether to share a coded JSON file. Review accepts a batch only after replaying all predictions and checking duplicate codes. See [analysis plan](pilot-kit/ANALYSIS.md) and [handling checklist](pilot-kit/FACILITATOR.md). The consent screen commits the team to delete individual files within 30 days. Arrange the contact, private transfer and deletion process before inviting adults. No human data is included.
+
+To produce both archives on Windows, use `npm run release` with Node 24. It writes `release/Mindloom-Pilot.zip` and `release/Mindloom-Web.zip`. The first includes blank templates and a local server requiring Node 24. The second contains only the deployable static application. Serve it at an HTTPS origin root. Open /?study=1 for participants and /?review=1 for local analysis. Never deploy a directory containing responses.
+
+### Personalization
 
 [Forecast](forecast.png) · [Evaluation lab](evaluation.png) · [Pocket arcade](arcade.png)
 
 - Try [a temporary synthetic profile](http://localhost:5198/?demo=1#twin) during judging. This mode uses an in-memory store and resets on reload. Real profile data stays separate.
-- **Brain Twin** shows six ranking contributions, a forecast after 0–60 days without practice, and the change across the last six unassisted responses once nine are available. Each gap of at least a day mixes the posterior with its initial prior, retaining a fraction 2^(−days/45). This experimental half-life is uncalibrated. The forecast band is ±1 standard deviation of the modeled success probability, clipped to 0–100%.
+- **Brain Twin** shows six ranking contributions, a forecast after 0–60 days without practice, and the change across the last six unassisted responses once nine are available. Each gap of at least a day mixes the posterior with its initial prior, retaining a fraction 2^(−days/45). This experimental half-life is uncalibrated. The forecast band maps the original mean ±1 standard deviation through the fitted probability transform. It is descriptive. Progress shows prospective forecast history for newly recorded, unassisted trials. Older records remain usable without invented predictions.
 - **Weekly missions** rank skills from pre-Monday history and current preferences. Sunday revisits the first skill. The level adapts with current practice. A break suggestion compares recent answer times with at least six prior unassisted observations at the same level and skill. Interruptions can affect timing.
 - **Progress** shows the latest 60 attempts per quest and mode. Snapshot updates replace the current attempt. Track chart help, order errors, missed ships, false alarms, rune shifts, signals, relic rotations, seals, rescue distance and fuel. Time to lane measures first alignment after packet visibility and can be zero. It is not reaction time. Two failures among the last three finished attempts activate Guided for the next new sector in that world and mode. Attempts never enter the skill likelihood. Download local quest data as JSON, print the practice report or save it as PDF.
 - **Pocket arcade** adds six short games at #arcade. Each first win earns 20 XP. Finished runs appear on the activity calendar. Leaving a board ends that round. Clear practice also clears arcade records.
@@ -38,7 +46,7 @@ Choose **Get started** on Home, or reopen **Guided setup** in Settings. Cheer on
 
 [Quest library](quests.png) · [Lighthouse Isles in play](isles.png) · [On foot in the Shifting Canopy](canopy.png)
 
-Open **Quests** to steer a cargo boat, tow ships, navigate shifting forest gates, steer a courier, rotate temple relics or operate a Mars rescue rover. Junior has two sectors per game and Standard has three. Use WASD or arrows to move, E or Space to interact, Q for secondary actions and Escape to pause. Touch pads, a manual, optional sound and fullscreen are available. Menus, controls and field manuals support English, French and Arabic. Some live objectives, titles and in-world labels remain in English. Canvas exploration has no full screen-reader equivalent.
+Open **Quests** to steer a cargo boat, tow ships, navigate shifting forest gates, steer a courier, rotate temple relics or operate a Mars rescue rover. Junior has two sectors per game and Standard has three. Use WASD or arrows to move, E or Space to interact, Q for secondary actions and Escape to pause. Touch pads, a manual, optional sound and fullscreen are available. Menus, controls and field manuals support English, French and Arabic. French and Arabic also cover initial objectives across all six worlds, harbor chart items and several live messages. Some event text, game titles and in-world labels remain in English. Canvas exploration has no full screen-reader equivalent.
 
 Your profile’s explorer walks through the forest and temple and pilots the vehicles in the other four worlds. Edit your appearance in Profiles. The game pauses while the editor is open. Progress includes a quest journal with scores and resume links for each local profile and mode.
 
@@ -87,13 +95,32 @@ flowchart LR
 
 ## Evaluation
 
+### Paired prediction audit
+
+Run `npm run calibrate` to reproduce [the frozen coefficients](src/weights.js) and [the audit](calibration.json). The [calibration script](calibrate.mjs) fits regularized logistic regression using 36,000 synthetic responses from 600 learners. Features include the original log odds, exercise difficulty, an evidence-count term and interaction, plus the recent difficulty-adjusted residual across other skills. The calibrated chance drives level targeting, coach percentages and forecasts. The underlying domain posterior and information gain remain Bayesian. Quest results and hints do not train the calibrator.
+
+Training uses a mixture of random and version 2.0 adaptive choices. Testing uses four independent seeds and 1,000 new synthetic learners from the same generator. Both predictors receive the same version 2.0 exercise sequence, with predictions refreshed before each answer. The simulated population has variable slopes, guessing and lapse rates, and five ability trajectories. This isolates probability quality on the original policy. It does not evaluate a new curriculum end to end.
+
+| 60,000 held-out synthetic answers | 2.0 | 2.1 |
+| --- | ---: | ---: |
+| Brier score ↓ | 0.22364 | 0.22258 |
+| Ten-bin expected calibration error ↓ | 2.95% | 1.05% |
+| Mean log loss ↓ | 0.63921 | 0.63664 |
+| Classification accuracy at 50% ↑ | 65.035% | 65.075% |
+
+The paired mean Brier difference was −0.00106 (approximate 95% interval across learners −0.00145 to −0.00068). Classification accuracy increased by 0.04 percentage points. Simulation alone cannot establish how forecasts perform for real people. The live pilot uses the new policy and freezes the forecasts before displaying each exercise. The facilitator review compares both versions on that same sequence without fitting to volunteer data.
+
+Run `npm run pilot` with the development server running for the consent-to-review browser test. It checks profile isolation, withdrawal, hints, downloads, duplicate rejection and local analysis.
+
+### Earlier exercise selection benchmark
+
 Run `npm run games` for the scene and physics suite. With the dev server running, `npm run adventure` plays all six games, checks save restoration and completes a Junior Orbit Interceptor run with keyboard inputs. It also checks onboarding, profile isolation, character edits, localized controls, checkpoints, journal links and changes in the recommended tier after practice. Use Node 24 with Playwright Chromium or set EDGE=1 for Microsoft Edge.
 
 Run `npm test` for model, exercise, language and coach checks including 50 generated evidence profiles. These are deterministic tests, not 50 LLM conversations. Run `npm run evaluate` to reproduce [results.json](results.json). With the dev server running, install Playwright Chromium via `npx playwright install chromium` and run `npm run browser`. Set EDGE=1 to use installed Microsoft Edge. The browser script exercises all six domains and checks layout overflow at 375, 768, 1024 and 1440 pixels with enlarged text in all languages. The optional demo script uses the same browser and requires FFmpeg on PATH or FFMPEG set to its executable.
 
 [Evaluation lab screenshot](evaluation.png) · [Reproducible experiment](simulate.mjs) · [Results and confidence intervals](results.json)
 
-Run `npm run evaluate` before building to regenerate the report. The dashboard at #research loads the bundled report on demand. Select a cohort, change metrics, select a strategy to inspect its ten-bin calibration table or download the entire report. The dashboard uses no personal data. Run `npm run insights` with the dev server running for browser checks. Run `npm run build` then `node offline-browser.mjs` to verify the production cache.
+Run `npm run evaluate` to regenerate the frozen 2.0 strategy comparison. It explicitly uses the original probabilities. The dashboard at #research loads the bundled report on demand. Select a cohort, change metrics, select a strategy to inspect its ten-bin calibration table or download the entire report. The dashboard uses no personal data. Run `npm run insights` with the dev server running for browser checks. Run `npm run build` then `node offline-browser.mjs` to verify the production cache.
 
 Five seeds × five scenarios × 40 independent learner draws give 1,000 simulated learners. Each strategy receives the same starting abilities and response draws per learner. Across seven strategies, 20 blocks of three answers produce 420,000 simulated responses. The selector re-ranks after each block, with no within-session domain exclusion. The simulator uses a guessing floor of .08, a .06 lapse floor and domain slopes of .85 or 1.2. Starting abilities are uniform on [−2, 2]. Two blocks occur per day. Stable ability stays fixed. Learning adds .055 per block. Returning introduces a 28-day gap and a .65 drop halfway through. Slowing subtracts .05 per block as a fatigue proxy. Variable adds independent uniform shifts of ±1 per block. These are assumptions, not measurements.
 

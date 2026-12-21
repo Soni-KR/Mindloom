@@ -162,7 +162,15 @@ try {
   await p.locator('.barrow').first().waitFor()
   await frame(
     7,
-    'In simulation, 48.3% of adaptive trials hit the target challenge range, versus 31.6% with a simple rule.',
+    'Across 60,000 held-out simulated answers, calibration error fell from 2.95% to 1.05%. Accuracy changed little.',
+  )
+  await p
+    .locator('.barrow')
+    .first()
+    .evaluate((e) => e.scrollIntoView({ block: 'center' }))
+  await frame(
+    7,
+    'In our earlier simulation, 48.3% of adaptive trials hit the target challenge range, versus 31.6% with a simple rule.',
   )
   await p.locator('.lab select').last().selectOption('mae')
   await frame(

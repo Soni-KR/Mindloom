@@ -51,6 +51,7 @@ function run(policy, user) {
         )
     }
     const pool = rank(twin, history, {
+      legacy: true,
       omit: policy === 'No gain' ? 0 : policy === 'No target' ? 1 : -1,
     })
     const a =

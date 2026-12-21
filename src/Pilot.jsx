@@ -1,9 +1,11 @@
 import React from 'react'
 import { Printer, Download } from 'lucide-react'
 import { download } from './learning'
+import { score } from './metrics'
+import { version } from './calibration'
 import { demo } from './demoProfile'
-export function Pilot({ t, L, twin, history, checks, journal, locale }) {
-  const fields = [
+export function survey(L) {
+  return [
     ['ease', L('Easy to get started', 'Démarrage facile', 'سهولة البدء')],
     [
       'clarity',
@@ -27,6 +29,14 @@ export function Pilot({ t, L, twin, history, checks, journal, locale }) {
     ],
     ['return', L('I would return', 'Je reviendrais', 'سأعود للتدريب')],
   ]
+}
+export function Pilot({ t, L, twin, history, checks, journal, locale }) {
+  const fields = survey(L)
+  const trials = history
+    .filter((r) => !r.hints && r.prediction?.version === version)
+    .map((r) => ({ ...r.prediction, ok: r.ok }))
+  const current = score(trials, 'chance'),
+    base = score(trials, 'raw')
   return (
     <section className="intel pilot">
       <div className="line">
@@ -40,6 +50,33 @@ export function Pilot({ t, L, twin, history, checks, journal, locale }) {
           )}
         </button>
       </div>
+      {current && (
+        <details>
+          <summary>
+            {L('Forecast history', 'Historique des prévisions', 'سجل التوقعات')}{' '}
+            · {trials.length}
+          </summary>
+          <p>
+            {L(
+              'These predictions were recorded before your answers. Hinted and older unscored trials are excluded. Lower Brier scores mean smaller errors. Small samples fluctuate.',
+              'Prévisions enregistrées avant les réponses, sans les indices ni les anciens essais non évalués. Un Brier plus faible est préférable. Les petits échantillons fluctuent.',
+              'سُجلت التوقعات قبل الإجابة. تُستبعد المحاولات بمساعدة والقديمة غير المسجلة. انخفاض براير أفضل. العينات الصغيرة متقلبة.',
+            )}
+          </p>
+          <b>
+            Brier · 2.0 {base.brier.toFixed(4)} → 2.1 {current.brier.toFixed(4)}
+          </b>
+          <p>
+            {L('Predicted / observed', 'Prévu / observé', 'المتوقع / الفعلي')}
+          </p>
+          {current.bins.map((b, i) => (
+            <small key={i}>
+              {Math.round(b.p * 100)}% / {Math.round(b.observed * 100)}% · n ={' '}
+              {b.n}
+            </small>
+          ))}
+        </details>
+      )}
       <div className="printbody">
         <p>
           Mindloom · {demo ? 'DEMO · ' : ''}
