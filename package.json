@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "description": "Accessible adaptive cognitive practice for ForgeHacks",
   "scripts": {
-    "test": "node --test test.mjs extensions.test.mjs pilot.test.mjs",
+    "test": "node --test test.mjs extensions.test.mjs pilot.test.mjs trail.test.mjs && node audit-boards.mjs --check",
+    "audit:boards":"node audit-boards.mjs",
+    "trail":"node trail-browser.mjs",
     "dev": "vite --port 5198 --strictPort",
     "build": "vite build",
     "calibrate": "node calibrate.mjs",

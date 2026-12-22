@@ -47,6 +47,9 @@ import {
 import { item, check } from './items'
 import { words, locales } from './words'
 import { Outlook, WeekPlan, LabLink, Telemetry } from './Insights.jsx'
+import { skyXP } from './sky'
+const Workshop = React.lazy(() => import('./Workshop.jsx'))
+const Trail = React.lazy(() => import('./Trail'))
 const Arcade = React.lazy(() => import('./Arcade'))
 const Research = React.lazy(() => import('./Research'))
 import { storage, demo } from './demoProfile'
@@ -55,6 +58,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     .register('/sw.js')
     .catch((e) => console.warn('Offline cache unavailable', e))
 }
+import { TrailHistory } from './Debrief'
 import { Pilot } from './Pilot'
 import { Journal } from './QuestFit'
 import { Quests, QuestStrip } from './Quests'
@@ -74,6 +78,8 @@ const routes = [
   'quests',
   'research',
   'arcade',
+  'trail',
+  'workshop',
 ]
 const route = () =>
   Math.max(0, routes.indexOf(location.hash.slice(1).split('/')[0]))
@@ -164,6 +170,7 @@ function Workspace({ people, setPeople, person: owner }) {
     fav: -1,
     count: 3,
   })
+  const [sky, saveSky, skyError] = useSaved('mindloom.sky' + suffix, {})
   const [arcade, saveArcade, arcadeError] = useSaved(
     'mindloom.arcade' + suffix,
     {},
@@ -317,7 +324,9 @@ function Workspace({ people, setPeople, person: owner }) {
   const L = local(s.lang),
     a = activity(history)
   a.xp +=
-    bonus(journal) + Object.values(arcade).filter((x) => x.wins).length * 20
+    skyXP(sky) +
+    bonus(journal) +
+    Object.values(arcade).filter((x) => x.wins).length * 20
   a.level = 1 + Math.floor(a.xp / 100)
   const person = { ...owner, stage: growth(a.xp).stage }
   const questsLabel = L('Quests', 'Quêtes', 'المغامرات')
@@ -625,13 +634,14 @@ function Workspace({ people, setPeople, person: owner }) {
     </section>,
     <>
       {journey}
-      <Heatmap {...{ t, L, locale, history, checks, journal, arcade }} />
+      <Heatmap {...{ t, L, locale, history, checks, journal, arcade, sky }} />
       <PlayerCard
         key={checks.length}
         {...{ person, t, L, a, twin, checks, journal, locale, customize }}
       />
       <Journal {...{ journal, L, t, change }} />
       <Telemetry {...{ journal, L, locale }} />
+      <TrailHistory {...{ sky, L }} />
       <LabLink L={L} />
       <Pilot {...{ t, L, twin, history, checks, journal, locale }} />
       {summary(history)}
@@ -699,6 +709,7 @@ function Workspace({ people, setPeople, person: owner }) {
               ),
             )
           ) {
+            saveSky({})
             saveArcade({})
             record([])
             storeChecks([])
@@ -729,6 +740,7 @@ function Workspace({ people, setPeople, person: owner }) {
         saveQuest,
         twin,
         slug,
+        sky,
       }}
     />,
     <React.Suspense fallback={<p>…</p>}>
@@ -736,6 +748,12 @@ function Workspace({ people, setPeople, person: owner }) {
     </React.Suspense>,
     <React.Suspense fallback={<p>…</p>}>
       <Arcade {...{ L, t, twin, person, arcade, saveArcade }} />
+    </React.Suspense>,
+    <React.Suspense fallback={<p>…</p>}>
+      <Trail {...{ sky, saveSky, twin, person, L }} />
+    </React.Suspense>,
+    <React.Suspense fallback={<p>…</p>}>
+      <Workshop {...{ sky, saveSky, person, L }} />
     </React.Suspense>,
   ]
   return (
@@ -784,7 +802,7 @@ function Workspace({ people, setPeople, person: owner }) {
             <a href="/">{L('Exit demo', 'Quitter', 'خروج')}</a>
           </section>
         )}
-        {(error || storageError || checkError || arcadeError) && (
+        {(error || skyError || storageError || checkError || arcadeError) && (
           <p role="alert">{t(91)}</p>
         )}
         {session ? (
@@ -965,7 +983,9 @@ function Game({ session, t, submit, advance, exit, checkTitle, prediction }) {
   const [before] = useState(prediction)
   const { a, turn, index, total } = session,
     { d, l } = a
-  const [q] = useState(() => item(a, turn)),
+  const [q] = useState(() =>
+      item(a, turn, prediction == null ? null : session.id + index),
+    ),
     [preview, show] = useState(!d),
     [digits, type] = useState([]),
     [hint, help] = useState(false),
@@ -1041,6 +1061,7 @@ function Game({ session, t, submit, advance, exit, checkTitle, prediction }) {
             {result ? t(62) : t(63) + ' · '}{' '}
             {!result && <b dir="ltr">{format(q.answer)}</b>}
           </h2>
+          {q.explanation && <p dir="ltr">{q.explanation}</p>}
           <button ref={forward} className="primary" onClick={advance}>
             {t(last ? 61 : 60)}
             <ArrowRight />

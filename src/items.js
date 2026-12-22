@@ -26,7 +26,57 @@ export const metadata = [
   scoring: 'binary',
   access: d === 0 ? 'self-paced preview' : 'untimed keyboard choices',
 }))
-export function item({ d, l }, turn = 0) {
+function pattern(l) {
+  const first = 1 + rand(9),
+    step = 2 + rand(6),
+    alt = step + 1 + rand(4)
+  const terms = l === 4 ? [first, first + 1 + rand(8)] : [first]
+  const ops = []
+  while (terms.length < (l < 2 ? 4 : 6)) {
+    const i = terms.length - 1,
+      last = terms[i]
+    const add = [
+      step,
+      last,
+      i % 2 === 0 ? step : alt,
+      step + 2 * i,
+      terms[i - 1],
+    ][l]
+    terms.push(last + add)
+    ops.push(l === 1 ? '×2' : '+' + add)
+  }
+  const answer = terms.pop()
+  const distractors = mix(
+    [-1, 1, -2, 2, -step, step, -alt, alt]
+      .map((k) => answer + k)
+      .filter((v) => v > 0),
+  )
+  return {
+    key: 'pattern',
+    prompt: [...terms, '?'].join(' , '),
+    options: mix([answer, ...[...new Set(distractors)].slice(0, 3)]),
+    answer,
+    explanation:
+      l === 4
+        ? terms.at(-2) + ' + ' + terms.at(-1) + ' = ' + answer
+        : ops.join(' → ') + ' ⇒ ' + answer,
+  }
+}
+// A null block ID preserves the original checkpoint and pilot item bank.
+export function item({ d, l }, turn = 0, block = 0) {
+  const practice = block !== null
+  if (practice && d === 4) return pattern(l)
+  if (practice && d === 1) {
+    const answer = 1 + rand(4)
+    const prompt = mix([
+      ...Array(answer).fill('◆'),
+      ...Array.from(
+        { length: 9 + 3 * l - answer },
+        () => ['◇', '○', '△', '□'][rand(4)],
+      ),
+    ]).join(' ')
+    return { key: 'count', prompt, answer, options: [1, 2, 3, 4] }
+  }
   let prompt = '',
     key = metadata[d].key,
     options,
@@ -54,7 +104,12 @@ export function item({ d, l }, turn = 0) {
       .join(' ')
     options = [1, 2, 3, 4]
   } else if (d === 2) {
-    const rule = ruleForTrial((turn % 2) * 4),
+    // The six non-constant three-bit strings each include a switch.
+    const rule = practice
+        ? (1 + (block % 6)) & (1 << (turn % 3))
+          ? 'shape'
+          : 'parity'
+        : ruleForTrial((turn % 2) * 4),
       card = cards[rand(cards.length)]
     key = rule
     const shape = card.shape === 'circle' ? '●' : '■',
@@ -92,6 +147,23 @@ export function item({ d, l }, turn = 0) {
     )
     answer = stops.join('')
     let choices = new Set([answer])
+    if (practice) {
+      const swaps = []
+      for (let i = 0; i < stops.length - 1; i++) {
+        const copy = [...stops]
+        ;[copy[i], copy[i + 1]] = [copy[i + 1], copy[i]]
+        swaps.push(copy.join(''))
+      }
+      for (const choice of mix(swaps).slice(0, 3)) choices.add(choice)
+      if (choices.size < 4) choices.add([...stops].reverse().join(''))
+      return {
+        key,
+        prompt,
+        answer,
+        options: mix(choices),
+        explanation: stops.join(' → '),
+      }
+    }
     while (choices.size < 4) choices.add(mix(stops).join(''))
     options = mix(choices)
   }

@@ -40,6 +40,7 @@ try {
   await shot('quests')
   for (const q of quests) {
     await p.locator('.world').nth(q.d).click()
+    await expect(p.locator('.medal-board span')).toHaveCount(3)
     await click('Play expedition')
     const canvas = p.locator('canvas[data-phase]')
     await expect(canvas).toHaveAttribute('data-phase', 'playing')
@@ -177,6 +178,14 @@ try {
   const end = await b.newPage()
   await end.goto(url + '#quests/attention-control')
   await completeJuniorObservatory(end)
+  const medals = await end.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem('mindloom.quests'))[
+        'attention-control:junior'
+      ].medals,
+  )
+  assert.equal(Object.keys(medals).length, 2)
+  assert.ok(Object.values(medals).every((x) => x >= 1 && x <= 3))
   await end.locator('.finish .primary').click()
   await expect(end.locator('.game h1')).toHaveText('Target search')
   await end.getByRole('button', { name: 'Exit' }).click()

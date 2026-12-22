@@ -97,7 +97,7 @@ export function stepGame(
   if (state.phase !== 'playing') return []
   const frame = clamp(Number.isFinite(dt) ? dt : 0, 0, 1 / 20)
   const { x, y } = state.player
-  const metrics = (state.metrics ??= {
+  const metrics: NonNullable<GameState['metrics']> = (state.metrics ??= {
     distance: 0,
     errors: 0,
     rotations: 0,
@@ -108,6 +108,7 @@ export function stepGame(
   metrics.distance += Math.hypot(x - state.player.x, y - state.player.y)
   state.elapsed += frame
   const effects = scene.update(state, input, frame, audience, seed)
+  if (state.data.comfortable) metrics.cruise = true
   if (state.health <= 0 && state.phase === 'playing') {
     state.phase = 'failed'
     changed(

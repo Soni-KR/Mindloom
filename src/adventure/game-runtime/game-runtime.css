@@ -560,3 +560,36 @@
     padding-top: 6px;
   }
 }
+.cg-menu .medal-board {
+  margin: 14px 0;
+  padding: 11px 14px;
+  border: 1px solid #ffffff38;
+  border-radius: 14px;
+  background: #0a172fb8;
+  color: #fff;
+  font-size: 14px;
+}
+.medal-board div,
+.medal-board span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.medal-board div {
+  margin-top: 6px;
+}
+.medal-board span {
+  gap: 5px;
+  color: #eef6ff;
+  font-size: 13px;
+}
+.medal-board svg {
+  color: #ffdc72;
+}
+.medal-board small {
+  display: block;
+  margin-top: 8px;
+  line-height: 1.5;
+  color: #d7eaff;
+}

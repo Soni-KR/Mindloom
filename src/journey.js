@@ -1,3 +1,4 @@
+import { rating } from './mastery.js'
 import { dateKey } from './season.js'
 export const quests = [
   [
@@ -98,7 +99,8 @@ export function attempts(old, state, now) {
     actions: m.actions,
     damage: state.maxHealth - state.health,
     distance: Math.round(m.distance),
-    energy: Math.round(state.energy),
+    energy: Math.floor(state.energy),
+    cruise: !!m.cruise,
     errors: m.errors,
     rotations: m.rotations,
     laneMs: data.laneCount ? Math.round(data.laneTotal / data.laneCount) : null,
@@ -112,6 +114,7 @@ export function attempts(old, state, now) {
     solved: data.solved,
     rescued: data.rescued?.length,
   }
+  row.stars = rating(state.domain, row)
   if (same && last) rows.pop()
   return [...rows, row].slice(-60)
 }
@@ -139,9 +142,15 @@ export function questProgress(old, save, audience, now = Date.now()) {
     old?.cleared || 0,
     level + Number(phase === 'won' || save.complete),
   )
+  const records = attempts(old, save.data, now)
+  const medals = { ...old?.medals }
+  const last = records.at(-1)
+  if (last?.stars && last.level === level)
+    medals[level] = Math.max(medals[level] || 0, last.stars)
   return {
     save,
-    attempts: attempts(old, save.data, now),
+    medals,
+    attempts: records,
     daily,
     lastPlayed: delta > 0 ? now : old?.lastPlayed || 0,
     cleared,

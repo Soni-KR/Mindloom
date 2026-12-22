@@ -44,6 +44,18 @@ Choose **World map** in Quests to launch any world from the [progress map](map.p
 
 Choose **Get started** on Home, or reopen **Guided setup** in Settings. Cheer on your explorer, take a break or catch three stars together. Jersey stars and card colors change at levels 1, 5, 10 and 15. The Focus, Arcade and Spark interfaces are independent of the explorer design.
 
+### Lantern Trail and the island workshop
+
+[Play view](trail.png) · [Island workshop](workshop.png)
+
+Open **Quests → Lantern Trail** to play nine floating islands with your explorer. Tap a neighboring tile or use Q/E, A/D and Z/C for the three pairs of directions. Light the lanterns in order, then reach the arch. Gates reverse on each move. W waits and U undoes a step. Portals move you to their twin. Finishing earns a star and collecting the gem earns another. For a third, bring the gem within the move target without using hints on that run. The target is the shortest gem route plus 4, 2 or 0 moves from the planning tier when the run starts. The daily puzzle uses a local calendar date and zero extra moves for everyone.
+
+Each best star adds 10 XP once per island or date. Progress shows the last 50 finishes, including moves above the shortest path for the goal achieved, hints and undos. Undo removes a move from the scored path. Reset starts a fresh attempt. The calendar estimates activity time from the intervals between moves, capped at 30 seconds per move. These are recreational records. Neither they nor the expedition medals update the Brain Twin.
+
+Choose **Design an island** to swap tiles, change gaps and build a puzzle in one of three layouts. The workshop checks that you can finish with the gem before enabling a test run. The latest draft is saved per profile. Copy its code to keep other versions or exchange a layout. A code contains only a layout identifier and tile positions. Test runs are temporary and award no campaign XP. Clearing practice also removes the workshop draft and trail records.
+
+### Expeditions
+
 [Quest library](quests.png) · [Lighthouse Isles in play](isles.png) · [On foot in the Shifting Canopy](canopy.png)
 
 Open **Quests** to steer a cargo boat, tow ships, navigate shifting forest gates, steer a courier, rotate temple relics or operate a Mars rescue rover. Junior has two sectors per game and Standard has three. Use WASD or arrows to move, E or Space to interact, Q for secondary actions and Escape to pause. Touch pads, a manual, optional sound and fullscreen are available. Menus, controls and field manuals support English, French and Arabic. French and Arabic also cover initial objectives across all six worlds, harbor chart items and several live messages. Some event text, game titles and in-world labels remain in English. Canvas exploration has no full screen-reader equivalent.
@@ -57,6 +69,10 @@ The [policy](src/adventure/game-runtime/challenge.ts) uses pilot thresholds on t
 Each profile, game and mode has a separate local save. Each unique sector earns 30 XP and finishing a world for the first time adds 50 XP per mode. Replaying keeps the best score and never duplicates those rewards. Choose the linked controlled exercise to collect new evidence at the model's suggested level. Game performance never updates the posterior.
 
 **Checkpoints** appear under Brain Twin and Progress. Compare completed 18-round runs, three rounds per domain at level 3 of 5. No hints, adaptation, XP or training updates apply. The comparison is descriptive. Item difficulty and test reliability remain unvalidated. The history export covers training trials. Clearing practice also removes the active profile’s quest saves and checkpoints.
+
+Each sector has three goals and a debrief. Retry a cleared sector before advancing to improve its medal. Progress compares the two latest scored wins within the same world, audience, sector, tier and cruise-use category. Any use of cruise counts as one category. Elapsed time can still depend on how long a player used it.
+
+Practice now varies number patterns, distributes targets across the full field, mixes rule sequences and uses similar route choices. Number patterns and routes include a worked answer. The checkpoint and study item generators remain unchanged. Earlier simulated calibration figures do not measure the difficulty of the new questions.
 
 ## Try it
 
@@ -83,6 +99,7 @@ flowchart LR
   B --> I[Progress]
   H --> J[Quest settings]
   J --> K[Six immersive quests]
+  J --> L[Lantern Trail move target]
   K --> M[Attempt summaries]
   M --> J
   M --> I
@@ -94,6 +111,8 @@ flowchart LR
 - **Coach.** The model determines the recommendation. Fixed multilingual templates display verified estimates, observed accuracy and the plan. Common questions route locally. In development or Vite preview, unmatched questions can use a local Ollama server at 127.0.0.1:11434 with gemma3:4b or MINDLOOM_MODEL. Only the question goes to this optional service. The server accepts one of four intent labels and drops other model output. There is no generated medical advice or model-authored score. Static hosting has no model endpoint. The local model timed out intermittently in testing, so the three topic buttons remain available.
 
 ## Evaluation
+
+Run `npm run audit:boards` to rebuild [the board audit](sky-audit.json). A separate distance search cross-checks the game solver, and the test replays both routes on all nine campaign islands and 31 daily layouts dated December 2026. The evaluation lab shows move counts and checks when waiting or portals are essential to the shortest gem route. These measure puzzle properties only. With the dev server running, `npm run trail` plays the campaign and daily board, checks keyboard and touch controls, reloads saved progress, and imports and plays a custom island.
 
 ### Paired prediction audit
 

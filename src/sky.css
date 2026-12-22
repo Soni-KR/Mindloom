@@ -1,0 +1,414 @@
+.sky-promo,
+.sky-shell,
+.sky-play {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 24px;
+}
+.sky-promo {
+  display: flex;
+  text-align: start;
+  justify-content: start;
+  background: #192a55;
+  color: #fff;
+  min-height: 174px;
+  padding: 1.5rem 2rem;
+  margin: 1.25rem 0;
+  gap: 1rem;
+}
+.sky-promo:hover {
+  background: #1f3357;
+  color: white;
+}
+.sky-promo:hover .invitation {
+  background: #fff;
+}
+.sky-promo .invitation {
+  background: #ffe39d;
+  color: #302044;
+  border-radius: 12px;
+  padding: 0.6rem 1rem;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.sky-promo h2 {
+  font-size: 1.9rem;
+  margin: 0.15rem 0 0.5rem;
+  color: #fff;
+}
+.sky-promo small {
+  color: #ffe7b8;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.sky-promo .skybg {
+  width: 73%;
+  inset-inline-start: 27%;
+  height: 170%;
+  top: -39%;
+  mask-image: linear-gradient(to right, transparent, #000 43%);
+}
+[dir='rtl'] .sky-promo .skybg {
+  transform: scaleX(-1);
+}
+.sky-promo .artwork {
+  position: absolute;
+  inset-inline-end: 19%;
+  width: 190px;
+  top: 5%;
+}
+.skybg,
+.skyboard {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.skybg {
+  z-index: -1;
+}
+.trail > .line {
+  margin-bottom: 0.6rem;
+  flex-wrap: wrap;
+}
+.sky-daily,
+.sky-daily[aria-pressed='true'] {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--purple);
+}
+.sky-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19.5rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  margin-bottom: 1rem;
+}
+.sky-play {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  border-radius: 0;
+  background: #102652;
+  color: #fff;
+}
+.sky-status,
+.sky-tools {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.25rem;
+  color: #fff;
+  font-weight: 800;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+}
+.sky-status {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+.sky-scene {
+  grid-row: 1/3;
+  position: relative;
+  min-height: 0;
+  aspect-ratio: 1.32;
+  align-self: center;
+  width: 100%;
+  isolation: isolate;
+}
+.sky-scene .skybg {
+  height: 145%;
+  top: -20%;
+}
+.skyboard {
+  top: 3%;
+  height: 97%;
+}
+.sky-tile {
+  outline: none;
+}
+.sky-inputs {
+  display: none;
+}
+@media (max-width: 520px) {
+  .sky-inputs {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    background: #0c1e3b;
+  }
+  .sky-inputs button {
+    padding: 0;
+    flex: 1;
+    color: #fff;
+    background: #254771;
+    font-size: 1.2rem;
+  }
+  .sky-inputs button:disabled {
+    opacity: 0.4;
+  }
+  .sky-inputs button.lit {
+    background: #ffe098;
+    color: #152330;
+  }
+}
+.sky-tile.valid {
+  cursor: pointer;
+}
+.sky-tile.valid:hover .tiletop,
+.sky-tile.valid:focus-visible .tiletop,
+.sky-tile.clue .tiletop {
+  fill: #ffe096;
+  stroke: #ffb035;
+  stroke-width: 6;
+}
+.skywalker {
+  transition: transform 0.27s cubic-bezier(0.27, 0.88, 0.41, 1.15);
+}
+.sky-tools {
+  position: relative;
+  background: #081930eb;
+  justify-content: center;
+  padding: 0.65rem 0.5rem;
+  grid-row: 3;
+}
+.sky-tools button {
+  font-size: 0.85rem;
+  color: white;
+  background: #ffffff14;
+  border: 1px solid #ffffff30;
+  border-radius: 12px;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+}
+.sky-tools button:hover,
+.sky-tools .lit {
+  background: #ffdf91;
+  color: #282443;
+}
+.sky-tools button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+.sky-brief {
+  position: relative;
+  padding: 1.5rem 1.25rem;
+  align-self: center;
+}
+.sky-brief h1 {
+  font-size: 1.55rem;
+  line-height: 1.24;
+  margin: 0.65rem 0;
+}
+.sky-brief p {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  margin: 0.55rem 0;
+}
+.sky-brief small {
+  margin-top: 0.6rem;
+  line-height: 1.5;
+}
+.sky-goals {
+  font-size: 0.9rem;
+  border-block: 1px solid var(--line);
+  padding: 0.6rem 0;
+}
+.sky-goals div,
+.sky-stars,
+.sky-results {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+}
+.sky-goals div {
+  margin: 0.25rem 0;
+}
+.sky-stars {
+  gap: 0;
+}
+.sky-tip {
+  font-size: 0.9rem;
+  font-weight: 750;
+  color: var(--purple);
+  margin-bottom: 0.75rem;
+}
+.sky-path > div:nth-child(2) {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 1rem 0;
+}
+.sky-path button {
+  flex-direction: column;
+  gap: 0.2rem;
+  border: 1px solid var(--line);
+  padding: 0.5rem 0;
+}
+.sky-path button[aria-current] {
+  border: 2px solid var(--purple);
+}
+.sky-path button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.sky-path .line {
+  flex-wrap: wrap;
+}
+.trail .primary {
+  margin-top: 0.7rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .firefly {
+    animation: flick 4s ease-in-out infinite alternate;
+  }
+  @keyframes flick {
+    from {
+      opacity: 0.2;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0.95;
+      transform: translateY(-12px);
+    }
+  }
+}
+@media (max-width: 960px) {
+  .sky-shell {
+    display: block;
+  }
+  .sky-brief {
+    padding: 1rem;
+  }
+  .sky-play {
+    display: block;
+  }
+  .sky-scene {
+    aspect-ratio: 1.23;
+  }
+  .sky-path > div:nth-child(2) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .sky-promo .artwork {
+    inset-inline-end: 6%;
+  }
+}
+@media (max-width: 600px) {
+  .sky-tools button {
+    flex: 1;
+    font-size: 0.74rem;
+    flex-direction: column;
+    padding: 0.4rem 0.2rem;
+    gap: 0.1rem;
+  }
+  .sky-scene {
+    aspect-ratio: 1.1;
+  }
+  .sky-status {
+    font-size: 0.75rem;
+    padding: 0.5rem 0.7rem;
+  }
+  .sky-promo {
+    padding: 1rem;
+    min-height: 145px;
+  }
+  .sky-promo .artwork {
+    width: 32%;
+    top: 18%;
+    inset-inline-end: 2%;
+  }
+  .sky-promo h2 {
+    font-size: 1.36rem;
+  }
+  .sky-promo .skybg {
+    opacity: 0.7;
+  }
+  .sky-promo > div {
+    max-width: 70%;
+  }
+  .sky-promo small,
+  .sky-promo .invitation {
+    font-size: 0.76rem;
+  }
+  .sky-promo .invitation {
+    padding: 0.4rem 0.7rem;
+  }
+  .sky-promo .skybg {
+    mask-image: linear-gradient(to right, transparent, #000 86%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skywalker {
+    transition: none;
+  }
+}
+.still .skywalker {
+  transition: none;
+}
+.still .firefly {
+  animation: none;
+}
+.workshop .kits,
+.design-codes > div > div,
+.design-codes form > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.workshop .kits button,
+.design-codes button {
+  border: 1px solid var(--line);
+  font-size: 0.9rem;
+  background: var(--card);
+  color: var(--purple);
+  border-radius: 12px;
+  padding: 0.5rem 0.75rem;
+}
+.workshop .kits button[aria-pressed='true'] {
+  background: var(--purple);
+  color: #fff;
+}
+.workshop .kits button:hover,
+.design-codes button:hover {
+  border-color: currentColor;
+}
+.design-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+}
+.design-codes label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 800;
+}
+.design-codes input {
+  padding: 0.75rem;
+  font-family: monospace;
+  font-size: 0.95rem;
+  min-width: 0;
+  flex: 1 0 10rem;
+  border-radius: 12px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+}
+.design-codes > span {
+  grid-column: 1/-1;
+}
+.workshop button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.workshop .sky-brief button {
+  margin-block: 0.75rem;
+}

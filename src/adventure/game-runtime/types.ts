@@ -56,6 +56,7 @@ export interface GameState {
     distance: number
     errors: number
     rotations: number
+    cruise?: boolean
     actions: number
   }
   runtime: 'canvas-v1'

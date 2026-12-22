@@ -233,3 +233,26 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+.repeat-clears {
+  margin: 12px 0;
+  padding: 10px 0;
+}
+.repeat-clears summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+.repeat-clears article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.repeat-clears small {
+  display: block;
+}
+.board-audit .factor {
+  grid-template-columns: 2.2rem 1fr 4.5rem;
+}

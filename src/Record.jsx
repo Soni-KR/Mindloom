@@ -208,11 +208,21 @@ export function PlayerCard({
     </section>
   )
 }
-export function Heatmap({ t, L, locale, history, checks, journal, arcade }) {
+export function Heatmap({
+  t,
+  L,
+  locale,
+  history,
+  checks,
+  journal,
+  arcade,
+  sky,
+}) {
   const [year, setYear] = useState(0),
     [key, select] = useState(dateKey(Date.now()))
   const days = ledger(history, checks, {
       ...journal,
+      'Lantern Trail:Sky': sky || {},
       ...Object.fromEntries(
         Object.entries(arcade || {}).map(([i, x]) => [games[i] + ':Arcade', x]),
       ),

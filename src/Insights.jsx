@@ -1,3 +1,4 @@
+import { compare } from './mastery'
 import React, { useState } from 'react'
 import {
   ArrowRight,
@@ -223,6 +224,7 @@ export function Telemetry({ journal, L, locale }) {
     .sort((a, b) => b.time - a.time)
   const [filter, select] = useState('all')
   const rows = all.filter((r) => filter === 'all' || r.slot === filter)
+  const pairs = compare(rows)
   const labels = [
     [
       L('Stops', 'Étapes', 'المحطات'),
@@ -312,6 +314,54 @@ export function Telemetry({ journal, L, locale }) {
             {L('cleared', 'réussis', 'مكتملة')} ·{' '}
             {Math.round(rows.reduce((n, r) => n + r.seconds, 0))} s
           </small>
+          <details className="repeat-clears">
+            <summary>
+              {L(
+                'Compare repeat clears',
+                'Comparer les réussites',
+                'مقارنة مرات النجاح',
+              )}{' '}
+              ({pairs.length})
+            </summary>
+            <p>
+              {L(
+                'Clear a sector twice to compare your two latest wins with the same mode, difficulty and cruise use.',
+                'Termine un secteur deux fois pour comparer tes deux dernières victoires avec les mêmes réglages et le même usage du mode croisière.',
+                'أنهِ المرحلة مرتين لمقارنة آخر فوزين بنفس الوضع والصعوبة واستخدام السرعة المخفّضة.',
+              )}
+            </p>
+            {pairs.map(([current, prev]) => (
+              <article
+                key={[
+                  current.slot,
+                  current.level,
+                  current.tier,
+                  current.cruise,
+                ].join('-')}
+              >
+                <div>
+                  <b>
+                    {
+                      quests.find((q) =>
+                        current.slot.startsWith(q.domain + ':'),
+                      )?.name
+                    }{' '}
+                    · {current.level + 1}
+                  </b>
+                  <small>
+                    {journal[current.slot].audience} ·{' '}
+                    {tierName(current.tier, L)}{' '}
+                    {current.cruise &&
+                      L('· Cruise', '· Croisière', '· سرعة مخفّضة')}
+                  </small>
+                </div>
+                <strong dir="ltr">
+                  {prev.stars} ★ · {prev.seconds} s → {current.stars} ★ ·{' '}
+                  {current.seconds} s
+                </strong>
+              </article>
+            ))}
+          </details>
           <div className="runs">
             {rows.map((r, i) => {
               const q = quests.find((q) => r.slot.startsWith(q.domain + ':'))
@@ -320,7 +370,8 @@ export function Telemetry({ journal, L, locale }) {
                 <article key={i}>
                   <div>
                     <b>
-                      {q.name} · {r.level + 1}
+                      {q.name} · {r.level + 1}{' '}
+                      {r.stars > 0 && ' · ' + r.stars + ' ★'}
                     </b>
                     <small>
                       {new Date(r.time).toLocaleDateString(locale)} ·{' '}

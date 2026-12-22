@@ -1,3 +1,4 @@
+import { Debrief } from '../../Debrief'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Expand,
@@ -86,6 +87,7 @@ export function CanvasAdventureGame(
     tier: Tier
     practice: () => void
     practiceLabel: string
+    entry?: { attempts?: unknown[] }
     pilot?: boolean
     tierName: string
   },
@@ -715,6 +717,14 @@ export function CanvasAdventureGame(
                   ))}
                 </ul>
               )}
+              {!props.pilot && (
+                <Debrief
+                  lang={props.lang}
+                  entry={props.entry}
+                  domain={props.domain}
+                  phase={started ? hud.phase : 'title'}
+                />
+              )}
               <div className="cg-menu-actions">
                 {help ? (
                   <button
@@ -763,11 +773,14 @@ export function CanvasAdventureGame(
                     {props.practiceLabel}
                   </button>
                 )}
-                {started && hud.phase === 'paused' && !help && (
-                  <button className="cg-secondary" onClick={retry}>
-                    <RotateCcw size={16} /> {tr('Restart sector')}
-                  </button>
-                )}
+                {started &&
+                  (hud.phase === 'paused' ||
+                    (!props.pilot && hud.phase === 'won')) &&
+                  !help && (
+                    <button className="cg-secondary" onClick={retry}>
+                      <RotateCcw size={16} /> {tr('Restart sector')}
+                    </button>
+                  )}
               </div>
               {!started && (
                 <div className="cg-start-controls">

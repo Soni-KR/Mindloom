@@ -8,6 +8,9 @@ import {
   Compass,
 } from 'lucide-react'
 import { quests, questProgress } from './journey'
+import { SkyBackdrop, Lantern } from './SkyArt'
+import { Portrait } from './Avatar'
+import './sky.css'
 import { Atlas } from './Atlas'
 import { WorldLandscape } from './adventure/WorldLandscape'
 import { expeditionSeed } from './adventure/expedition-games/types'
@@ -32,6 +35,7 @@ export function Quests({
   saveQuest,
   twin,
   slug,
+  sky,
 }) {
   const [map, showMap] = useState(false)
   const [retry, reset] = useState(0)
@@ -102,6 +106,7 @@ export function Quests({
               domain={chosen.domain}
               audience={audience}
               seed={expeditionSeed(person.id + slot)}
+              entry={entry}
               saved={entry?.save}
               reducedMotion={s[29]}
               onSave={(save) =>
@@ -142,6 +147,43 @@ export function Quests({
           ))}
         </div>
       </div>
+      <a href="#trail" className="sky-promo">
+        <SkyBackdrop banner />
+        <svg className="artwork" viewBox="0 0 200 180" aria-hidden="true">
+          <path
+            d="M13 118 90 88 190 115 137 164 89 177 40 155Z"
+            fill="#142d51"
+          />
+          <path
+            d="M13 118 90 88 190 115 112 154Z"
+            fill="#56ba9d"
+            stroke="#bcf8d7"
+            strokeWidth="3"
+          />
+          <g transform="translate(130 126) scale(1.6)">
+            <Lantern lit />
+          </g>
+          <g transform="translate(6 16) scale(.95)">
+            <Portrait person={person} mood={8} />
+          </g>
+        </svg>
+        <div>
+          <small>
+            {L(
+              '9 islands · Daily puzzle',
+              '9 îles · Défi quotidien',
+              '9 جزر · لغز يومي',
+            )}
+          </small>
+          <h2>Lantern Trail</h2>
+          <span className="invitation">
+            {sky?.runs
+              ? L('Continue', 'Continuer', 'متابعة')
+              : L('Start the trail', 'Commencer', 'ابدأ الدرب')}{' '}
+            <ArrowRight size={17} />
+          </span>
+        </div>
+      </a>
       <div className="guide">
         <Avatar person={person} live still={s[29]} />
         <div>
@@ -172,6 +214,10 @@ export function Quests({
           )}{' '}
           <ArrowRight size={16} />
         </a>
+        <a href="#workshop" className="link">
+          {L('Design an island', 'Créer une île', 'صمّم جزيرة')}{' '}
+          <ArrowRight size={16} />
+        </a>
         <button
           aria-pressed={map}
           className="link"
@@ -195,6 +241,17 @@ export function Quests({
                   {t(5 + q.d)} · {record(q)?.cleared || 0}/{levels} ·{' '}
                   {tierName(levelFor(record(q), twin[q.d]), L)}{' '}
                   {record(q)?.finished && <Check size={16} />}
+                  {record(q)?.cleared > 0 && (
+                    <b>
+                      {' '}
+                      ·{' '}
+                      {Object.values(record(q)?.medals || {}).reduce(
+                        (n, x) => n + x,
+                        0,
+                      )}
+                      /{levels * 3} ★
+                    </b>
+                  )}
                 </small>
                 <h2>{q.name}</h2>
                 <p>{q.description[s.lang]}</p>

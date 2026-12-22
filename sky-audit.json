@@ -1,0 +1,64 @@
+{
+  "campaign": [
+    {
+      "minimum": 5,
+      "par": 6,
+      "portal": false,
+      "wait": false
+    },
+    {
+      "minimum": 7,
+      "par": 9,
+      "portal": false,
+      "wait": false
+    },
+    {
+      "minimum": 10,
+      "par": 11,
+      "portal": false,
+      "wait": true
+    },
+    {
+      "minimum": 12,
+      "par": 13,
+      "portal": false,
+      "wait": true
+    },
+    {
+      "minimum": 15,
+      "par": 16,
+      "portal": false,
+      "wait": true
+    },
+    {
+      "minimum": 17,
+      "par": 19,
+      "portal": true,
+      "wait": true
+    },
+    {
+      "minimum": 21,
+      "par": 22,
+      "portal": true,
+      "wait": true
+    },
+    {
+      "minimum": 22,
+      "par": 25,
+      "portal": true,
+      "wait": true
+    },
+    {
+      "minimum": 33,
+      "par": 34,
+      "portal": true,
+      "wait": true
+    }
+  ],
+  "first": "2026-12-01",
+  "last": "2026-12-31",
+  "total": 40,
+  "detours": 40,
+  "portal": 35,
+  "wait": 28
+}

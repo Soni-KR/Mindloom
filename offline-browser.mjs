@@ -16,6 +16,8 @@ try {
   for (const [slug, sel] of [
     ['research', '.barrow'],
     ['arcade', '.arc-list'],
+    ['trail', '.skyboard'],
+    ['workshop', '.workshop .skyboard'],
     ['quests/memory', 'canvas[data-phase]'],
     ['twin', '.schedule'],
   ]) {
@@ -31,7 +33,7 @@ try {
     await expect(p.locator(sel)).toBeVisible()
   }
   console.log(
-    'Production service worker loaded research, arcade, canvas and forecasts offline',
+    'Production service worker loaded research, arcade, trail, workshop, canvas and forecasts offline',
   )
 } finally {
   await browser.close()

@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { ArrowLeft, Download, FlaskConical } from 'lucide-react'
+import boards from '../sky-audit.json'
 import report from '../results.json'
 import audit from '../calibration.json'
 import { Scores } from './Review'
@@ -332,6 +333,79 @@ export default function Research({ L, t }) {
           </small>
         </section>
       </div>
+      <section className="board-audit">
+        <h2>
+          Lantern Trail ·{' '}
+          {L('Puzzle audit', 'Test des parcours', 'اختبار المسارات')}
+        </h2>
+        <p>
+          {L(
+            'Two searches agreed on the shortest routes for every board, with and without a gem requirement. This checks puzzle design only.',
+            'Deux recherches confirment les trajets optimaux de chaque plateau avec ou sans obligation de gemme. Ce test évalue uniquement les parcours.',
+            'تطابق حسابان لأقصر طريق لكل لوحة مع اشتراط الجوهرة وبدونه. الاختبار خاص بتصميم الألغاز فقط.',
+          )}
+        </p>
+        <small>
+          {boards.total}{' '}
+          {L(
+            'boards · 9 islands and daily puzzles',
+            'plateaux · 9 îles et défis quotidiens',
+            'لوحة · ٩ جزر وألغاز يومية',
+          )}{' '}
+          ·{' '}
+          <bdi>
+            {boards.first} → {boards.last}
+          </bdi>
+        </small>
+        <h3>
+          {L(
+            'Minimum moves by island',
+            'Pas minimum par île',
+            'أقل عدد خطوات لكل جزيرة',
+          )}
+        </h3>
+        <p>
+          {L(
+            'Finish → finish with gem',
+            'Arrivée → arrivée avec gemme',
+            'النهاية ← النهاية بالجوهرة',
+          )}
+        </p>
+        {boards.campaign.map(({ minimum, par }, index) => (
+          <div className="factor" key={index}>
+            <b>#{index + 1}</b>
+            <div>
+              <i
+                style={{
+                  width: pct(
+                    par / Math.max(...boards.campaign.map((x) => x.par)),
+                  ),
+                }}
+              />
+            </div>
+            <bdi dir="ltr">
+              {minimum} → {par}
+            </bdi>
+          </div>
+        ))}
+        <p>
+          {L(
+            'Boards where the gem adds moves',
+            'Plateaux où la gemme ajoute des pas',
+            'لوحات تتطلب خطوات إضافية للجوهرة',
+          )}{' '}
+          · {boards.detours}/{boards.total}
+        </p>
+        <small>
+          {L(
+            'Every shortest gem route requires',
+            'Nécessaire pour tout trajet optimal avec gemme',
+            'لا غنى عنه في أقصر مسار بالجوهرة',
+          )}{' '}
+          · {L('portal', 'portail', 'نفق')} {boards.portal}/{boards.total} ·{' '}
+          {L('wait', 'attente', 'انتظار')} {boards.wait}/{boards.total}
+        </small>
+      </section>
       {!new URLSearchParams(location.search).has('demo') && (
         <a className="link" href="/?demo=1#twin">
           {L(
