@@ -2,9 +2,15 @@
 
 **ForgeHacks December 2026 · AI for Social Good**
 
+[Open Mindloom](https://soni-kr.github.io/Mindloom/) · [Explore a sample Brain Twin](https://soni-kr.github.io/Mindloom/?demo=1#twin) · [Play Lantern Trail](https://soni-kr.github.io/Mindloom/?demo=1#trail) · [Evaluation lab](https://soni-kr.github.io/Mindloom/?demo=1#research)
+
+**One-minute tour.** Open the sample profile and click a skill to inspect its estimate and uncertainty. In Quests, choose Lantern Trail. On the first island press **D E Q E A Q** one key at a time to collect the gem, then choose **Show shortest route**. Open Progress to see the result. The sample uses synthetic history in memory and resets on reload. The regular app stores answers in your browser.
+
+**ForgeHacks contribution.** I built a standalone practice app, Bayesian recommender, forecast calibration, multilingual coach, adaptive gameplay integration, six arcade games, nine-island Lantern Trail campaign, puzzle workshop and evaluation lab. The six earlier Canvas worlds and selected exercise and design components came from my AI4Brain project. See [prior work](#prior-work-and-event-contributions) for details.
+
 Mindloom helps people with limited time, connectivity or access to paid tools practice six cognitive skills. It offers short, adjustable sessions in English, French and Arabic. The app uses a Bayesian recommender to decide what to practice next and shows how much evidence supports each estimate.
 
-[Watch the captioned demo](Mindloom-demo.mp4) · [Arabic mobile view](mobile.png) · [Simulation results](results.json)
+[Download the early captioned walkthrough](https://raw.githubusercontent.com/Soni-KR/Mindloom/main/Mindloom-demo.mp4) · [Arabic mobile view](mobile.png) · [Simulation results](results.json)
 
 ![Mindloom home page](home.png)
 
@@ -12,7 +18,7 @@ Mindloom helps people with limited time, connectivity or access to paid tools pr
 
 ## Brain Twin 2.1
 
-[Participant flow](http://localhost:5198/?study=1) · [Local file review](http://localhost:5198/?review=1) · [Facilitator guide](pilot-kit/START-HERE.md) · [Calibration report](calibration.json)
+[Participant flow](https://soni-kr.github.io/Mindloom/?study=1) · [Local file review](https://soni-kr.github.io/Mindloom/?review=1) · [Facilitator guide](pilot-kit/START-HERE.md) · [Calibration report](calibration.json)
 
 The volunteer pilot runs in a separate in-memory session. Its two 18-question passes, forecast task, optional harbor game and ratings take about 15–20 minutes. The volunteer decides whether to share a coded JSON file. Review accepts a batch only after replaying all predictions and checking duplicate codes. See [analysis plan](pilot-kit/ANALYSIS.md) and [handling checklist](pilot-kit/FACILITATOR.md). The consent screen commits the team to delete individual files within 30 days. Arrange the contact, private transfer and deletion process before inviting adults. No human data is included.
 
@@ -22,7 +28,7 @@ To produce both archives on Windows, use `npm run release` with Node 24. It writ
 
 [Forecast](forecast.png) · [Evaluation lab](evaluation.png) · [Pocket arcade](arcade.png)
 
-- Try [a temporary synthetic profile](http://localhost:5198/?demo=1#twin) during judging. This mode uses an in-memory store and resets on reload. Real profile data stays separate.
+- Try [a temporary synthetic profile](https://soni-kr.github.io/Mindloom/?demo=1#twin) during judging. This mode uses an in-memory store and resets on reload. Real profile data stays separate.
 - **Brain Twin** shows six ranking contributions, a forecast after 0–60 days without practice, and the change across the last six unassisted responses once nine are available. Each gap of at least a day mixes the posterior with its initial prior, retaining a fraction 2^(−days/45). This experimental half-life is uncalibrated. The forecast band maps the original mean ±1 standard deviation through the fitted probability transform. It is descriptive. Progress shows prospective forecast history for newly recorded, unassisted trials. Older records remain usable without invented predictions.
 - **Weekly missions** rank skills from pre-Monday history and current preferences. Sunday revisits the first skill. The level adapts with current practice. A break suggestion compares recent answer times with at least six prior unassisted observations at the same level and skill. Interruptions can affect timing.
 - **Progress** shows the latest 60 attempts per quest and mode. Snapshot updates replace the current attempt. Track chart help, order errors, missed ships, false alarms, rune shifts, signals, relic rotations, seals, rescue distance and fuel. Time to lane measures first alignment after packet visibility and can be zero. It is not reaction time. Two failures among the last three finished attempts activate Guided for the next new sector in that world and mode. Attempts never enter the skill likelihood. Download local quest data as JSON, print the practice report or save it as PDF.
@@ -75,6 +81,8 @@ Each sector has three goals and a debrief. Retry a cleared sector before advanci
 Practice now varies number patterns, distributes targets across the full field, mixes rule sequences and uses similar route choices. Number patterns and routes include a worked answer. The checkpoint and study item generators remain unchanged. Earlier simulated calibration figures do not measure the difficulty of the new questions.
 
 ## Try it
+
+The live app uses GitHub Pages. To reproduce that build under the /Mindloom/ path, run `node pages-build.mjs` after installing dependencies. The published branch is `codex/pages`. The optional local language service is unavailable on the public site.
 
 Use Node 24 and npm. Run `npm ci`, then `npm run dev` and visit http://localhost:5198. No account, database, API key or GPU is required for the core experience. For static hosting run `npm run build` and serve the contents of dist. Hash routes work without server rewrites.
 
@@ -166,7 +174,3 @@ Mindloom builds on AI4Brain's cognitive practice concept, six-domain framing and
 The original AI4Brain project also supplied the six Canvas games, simulation engine, scene tests, terrain atlas, world landscapes, interruption and motion helpers and expedition mechanics. The Orbit Interceptor browser test adapts its keyboard playthrough helper. These pre-event assets and mechanics are reused. New integration work connects worlds to the recommender and controlled practice, separates saves by profile and mode, tracks unique sector rewards, and implements the Mindloom companion editor, interactions, themes, setup and fixed-level checkpoints.
 
 For ForgeHacks we built a separate application, including the new interface and landscape illustration, multilingual and accessible controls, exercise runner and variants, quick matching and route puzzles, trial storage, Bayesian estimator, information-gain ranking, evidence-based coach, local intent integration, analytics, simulation, tests and demo. OpenAI Codex assisted with implementation, testing and documentation. The original project's database, credentials, Git history and application shell are excluded.
-
-
-
-
